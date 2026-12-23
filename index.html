@@ -1,0 +1,2050 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel de Vendas Automotivas</title>
+  <style>
+    :root {
+      /* DESIGN.md tokens */
+      --color-primary: #000000;
+      --color-on-primary: #ffffff;
+      --color-canvas: #ffffff;
+
+      /* Neutral scale (achromatic only) */
+      --neutral-950: #0a0a0a;
+      --neutral-900: #171717;
+      --neutral-800: #262626;
+      --neutral-700: #404040;
+      --neutral-600: #525252;
+      --neutral-500: #737373;
+      --neutral-400: #a3a3a3;
+      --neutral-300: #d4d4d4;
+      --neutral-200: #e5e5e5;
+      --neutral-100: #f5f5f5;
+      --neutral-50: #fafafa;
+
+      /* Typography */
+      --font-sans: "Porsche Next", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-size-body: 16px;
+      --font-size-small: 14px;
+      --line-height-body: 1.5;
+      --line-height-small: 1.55;
+
+      /* Spacing tokens */
+      --space-xs: 13px;
+      --space-sm: 30px;
+      --space-md: 63px;
+      --space-lg: 81px;
+
+      /* Shapes */
+      --radius-md: 32px;
+
+      /* Motion */
+      --motion-state: 600ms ease;
+      --motion-mid: 300ms ease;
+      --motion-fast: 250ms ease;
+
+      /* Components */
+      --top-bar-height: 83px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--color-canvas);
+      color: var(--color-primary);
+      font-family: var(--font-sans);
+      font-size: var(--font-size-body);
+      font-weight: 400;
+      line-height: var(--line-height-body);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, strong, th, button, select, input {
+      font-family: var(--font-sans);
+      font-weight: 400;
+    }
+
+    /* Top bar: 83px high, no background of its own */
+    .top-bar {
+      height: var(--top-bar-height);
+      background: transparent;
+      border-bottom: 1px solid var(--neutral-200);
+      padding-inline: var(--space-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .top-bar-inner {
+      width: 100%;
+      max-width: 1300px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .top-bar-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: var(--font-size-small);
+      color: var(--neutral-600);
+    }
+
+    .top-bar-title {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.25;
+      color: var(--color-primary);
+      text-align: center;
+      letter-spacing: -0.01em;
+    }
+
+    .top-bar-counter {
+      justify-self: end;
+      font-size: var(--font-size-small);
+      line-height: var(--line-height-small);
+      color: var(--neutral-600);
+      background: var(--neutral-100);
+      border: 1px solid var(--neutral-200);
+      border-radius: var(--radius-md);
+      padding: 6px 16px;
+      white-space: nowrap;
+      transition: background-color var(--motion-state), border-color var(--motion-state), color var(--motion-state);
+    }
+
+    /* Main container: 30px side margin */
+    .page-container {
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: var(--space-sm) var(--space-sm) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    /* Inverse KPI Section */
+    .inverse-section {
+      background: linear-gradient(135deg, #000000 0%, #1c1c1c 100%);
+      color: var(--color-canvas);
+      border-radius: var(--radius-md);
+      padding: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .inverse-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      padding-bottom: var(--space-xs);
+    }
+
+    .inverse-title {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.25;
+      color: var(--color-canvas);
+      letter-spacing: -0.015em;
+    }
+
+    .inverse-subtitle {
+      margin: 0;
+      font-size: var(--font-size-small);
+      line-height: var(--line-height-small);
+      color: var(--neutral-400);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+
+    .kpi-card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-md);
+      padding: 24px var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      transition: border-color var(--motion-state), background-color var(--motion-state);
+    }
+
+    .kpi-card:hover {
+      border-color: rgba(255, 255, 255, 0.36);
+    }
+
+    .kpi-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-label {
+      font-size: var(--font-size-small);
+      line-height: var(--line-height-small);
+      color: var(--neutral-400);
+    }
+
+    /* Card hover motion: inner element moves while card stays stationary */
+    .kpi-indicator {
+      display: inline-flex;
+      align-items: center;
+      color: var(--neutral-400);
+      transition: transform var(--motion-state), color var(--motion-state);
+    }
+
+    .kpi-card:hover .kpi-indicator {
+      transform: translateX(6px);
+      color: var(--color-canvas);
+    }
+
+    .kpi-value {
+      font-size: 32px;
+      line-height: 1.15;
+      color: var(--color-canvas);
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    .kpi-meta {
+      font-size: var(--font-size-small);
+      line-height: var(--line-height-small);
+      color: var(--neutral-400);
+    }
+
+    /* Global Filters Panel */
+    .filter-panel {
+      background: linear-gradient(180deg, #fafafa 0%, #f5f5f5 100%);
+      border: 1px solid var(--neutral-200);
+      border-radius: var(--radius-md);
+      padding: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .filter-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+
+    .filter-heading-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-xs);
+    }
+
+    .filter-title {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.3;
+      color: var(--color-primary);
+    }
+
+    .filter-context {
+      font-size: var(--font-size-small);
+      color: var(--neutral-600);
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .field-label {
+      font-size: var(--font-size-small);
+      line-height: var(--line-height-small);
+      color: var(--neutral-700);
+    }
+
+    .select-control {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 100%;
+      height: 44px;
+      padding: 0 38px 0 16px;
+      font-size: var(--font-size-small);
+      line-height: var(--line-height-small);
+      color: var(--color-primary);
+      background-color: var(--color-canvas);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23000000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      border: 1px solid var(--neutral-300);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: border-color var(--motion-state), background-color var(--motion-state);
+    }
+
+    .select-control:hover,
+    .select-control:focus {
+      border-color: var(--color-primary);
+      outline: none;
+    }
+
+    .filter-models-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      padding-top: var(--space-xs);
+      border-top: 1px solid var(--neutral-200);
+    }
+
+    .model-pills-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .model-pills-label {
+      font-size: var(--font-size-small);
+      color: var(--neutral-700);
+      margin-right: 4px;
+    }
+
+    .pill-btn {
+      height: 38px;
+      padding: 0 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--neutral-300);
+      background-color: var(--color-canvas);
+      color: var(--color-primary);
+      font-size: var(--font-size-small);
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background-color var(--motion-state), color var(--motion-state), border-color var(--motion-state);
+    }
+
+    .pill-btn:hover {
+      border-color: var(--color-primary);
+    }
+
+    .pill-btn[aria-pressed="true"] {
+      background-color: var(--color-primary);
+      color: var(--color-on-primary);
+      border-color: var(--color-primary);
+    }
+
+    .pill-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid var(--neutral-500);
+      flex-shrink: 0;
+    }
+
+    .pill-btn[aria-pressed="true"] .pill-swatch {
+      border-color: var(--color-canvas);
+    }
+
+    /* Primary Button: DESIGN.md {components.button-primary} */
+    .btn-primary {
+      height: 44px;
+      padding: 0 24px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-primary);
+      background-color: var(--color-primary);
+      color: var(--color-on-primary);
+      font-size: var(--font-size-body);
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: background-color var(--motion-state), color var(--motion-state), opacity var(--motion-state);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--neutral-800);
+    }
+
+    .btn-primary:focus-visible,
+    .pill-btn:focus-visible,
+    .toggle-btn:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+
+    /* Secondary segmented toggle */
+    .segmented {
+      display: inline-flex;
+      background-color: var(--neutral-100);
+      border: 1px solid var(--neutral-200);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .toggle-btn {
+      height: 34px;
+      padding: 0 16px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: transparent;
+      color: var(--neutral-700);
+      font-size: var(--font-size-small);
+      cursor: pointer;
+      transition: background-color var(--motion-mid), color var(--motion-mid);
+    }
+
+    .toggle-btn:hover {
+      color: var(--color-primary);
+    }
+
+    .toggle-btn[aria-pressed="true"] {
+      background-color: var(--color-canvas);
+      color: var(--color-primary);
+      border: 1px solid var(--neutral-300);
+    }
+
+    /* Chart Section Cards */
+    .viz-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .section-card {
+      background-color: var(--color-canvas);
+      border: 1px solid var(--neutral-200);
+      border-radius: var(--radius-md);
+      padding: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      transition: border-color var(--motion-state);
+    }
+
+    .section-card:hover {
+      border-color: var(--neutral-400);
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+
+    .section-heading-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-width: 720px;
+    }
+
+    .section-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-accent-line {
+      width: 18px;
+      height: 1px;
+      background-color: var(--color-primary);
+      transition: transform var(--motion-state);
+      transform-origin: left center;
+    }
+
+    .section-card:hover .section-accent-line {
+      transform: scaleX(1.6);
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.3;
+      color: var(--color-primary);
+    }
+
+    .section-desc {
+      margin: 0;
+      font-size: var(--font-size-small);
+      line-height: var(--line-height-small);
+      color: var(--neutral-600);
+    }
+
+    .section-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Legend */
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 18px;
+      padding: 12px 18px;
+      background-color: var(--neutral-50);
+      border: 1px solid var(--neutral-200);
+      border-radius: var(--radius-md);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: var(--font-size-small);
+      color: var(--color-primary);
+      background: transparent;
+      border: none;
+      padding: 4px 8px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: opacity var(--motion-fast), background-color var(--motion-fast);
+    }
+
+    .legend-item:hover {
+      background-color: var(--neutral-200);
+    }
+
+    .legend-item.is-dimmed {
+      opacity: 0.35;
+    }
+
+    .legend-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1px solid var(--neutral-600);
+      flex-shrink: 0;
+    }
+
+    /* SVG chart containers */
+    .chart-scroll-y {
+      width: 100%;
+      max-height: 560px;
+      overflow-y: auto;
+      overflow-x: auto;
+      border: 1px solid var(--neutral-200);
+      border-radius: 20px;
+      background-color: var(--color-canvas);
+      padding: 12px 16px;
+    }
+
+    .chart-frame {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .chart-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Question 3 two-column layout */
+    .q3-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--space-sm);
+      align-items: start;
+    }
+
+    .q3-chart-box {
+      border: 1px solid var(--neutral-200);
+      border-radius: 20px;
+      padding: 16px;
+      background-color: var(--color-canvas);
+    }
+
+    .q3-caption {
+      margin: 0 0 10px 0;
+      font-size: var(--font-size-small);
+      color: var(--neutral-600);
+    }
+
+    .table-wrap {
+      border: 1px solid var(--neutral-200);
+      border-radius: 20px;
+      overflow: auto;
+      max-height: 520px;
+      background-color: var(--color-canvas);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--font-size-small);
+      line-height: var(--line-height-small);
+    }
+
+    table.data-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background-color: var(--neutral-100);
+      color: var(--color-primary);
+      text-align: left;
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--neutral-200);
+      white-space: nowrap;
+    }
+
+    table.data-table thead th.num,
+    table.data-table tbody td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    table.data-table tbody td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--neutral-200);
+      color: var(--color-primary);
+    }
+
+    table.data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.data-table tbody tr {
+      transition: background-color var(--motion-fast);
+    }
+
+    table.data-table tbody tr:hover,
+    table.data-table tbody tr.is-active {
+      background-color: var(--neutral-100);
+    }
+
+    .sub-city-state {
+      color: var(--neutral-500);
+      margin-left: 4px;
+    }
+
+    /* Empty state */
+    .empty-state {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 16px;
+      padding: var(--space-md) var(--space-sm);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--neutral-200);
+      background: linear-gradient(180deg, #fafafa 0%, #f5f5f5 100%);
+    }
+
+    .empty-state.is-visible {
+      display: flex;
+    }
+
+    .empty-state-title {
+      margin: 0;
+      font-size: 22px;
+      color: var(--color-primary);
+    }
+
+    .empty-state-desc {
+      margin: 0;
+      font-size: var(--font-size-body);
+      color: var(--neutral-600);
+      max-width: 480px;
+    }
+
+    /* Floating Tooltip (zero drop shadow, high contrast inverse) */
+    .tooltip {
+      position: fixed;
+      z-index: 999;
+      pointer-events: none;
+      opacity: 0;
+      background-color: var(--color-primary);
+      color: var(--color-on-primary);
+      border: 1px solid var(--neutral-700);
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-size: var(--font-size-small);
+      line-height: 1.45;
+      max-width: 300px;
+      transition: opacity var(--motion-fast);
+    }
+
+    .tooltip.is-visible {
+      opacity: 1;
+    }
+
+    .tooltip-title {
+      color: var(--color-on-primary);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+
+    .tooltip-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      color: var(--neutral-200);
+    }
+
+    .tooltip-row span:last-child {
+      color: var(--color-on-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tooltip-note {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--neutral-300);
+      font-size: 13px;
+    }
+
+    /* Footer */
+    .page-footer {
+      border-top: 1px solid var(--neutral-200);
+      padding-top: var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      font-size: var(--font-size-small);
+      color: var(--neutral-500);
+    }
+
+    /* Responsive breakpoints from DESIGN.md: 1300px, 1000px, 760px, 480px */
+    @media (max-width: 1300px) {
+      .filter-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 1000px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .q3-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .top-bar-inner {
+        grid-template-columns: auto 1fr;
+      }
+
+      .top-bar-mark {
+        display: none;
+      }
+
+      .top-bar-title {
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .inverse-title {
+        font-size: 24px;
+      }
+
+      .kpi-value {
+        font-size: 26px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .top-bar {
+        padding-inline: var(--space-sm);
+      }
+
+      .page-container {
+        padding: 20px var(--space-sm) var(--space-md);
+      }
+
+      .filter-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .top-bar-inner {
+        grid-template-columns: 1fr;
+        justify-items: start;
+        gap: 4px;
+      }
+
+      .top-bar-counter {
+        justify-self: start;
+        padding: 3px 12px;
+      }
+
+      .inverse-section,
+      .filter-panel,
+      .section-card {
+        padding: 20px;
+      }
+    }
+
+    /* Honor prefers-reduced-motion: change color and opacity only */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-property: color, background-color, border-color, opacity !important;
+      }
+
+      .kpi-card:hover .kpi-indicator,
+      .section-card:hover .section-accent-line {
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="top-bar-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <rect x="1.5" y="1.5" width="17" height="17" rx="5" stroke="#000000" stroke-width="1.25"/>
+          <line x1="5" y1="10" x2="15" y2="10" stroke="#000000" stroke-width="1.25"/>
+        </svg>
+        <span>Análise Comercial</span>
+      </div>
+      <h1 class="top-bar-title">Painel de Vendas Automotivas</h1>
+      <div class="top-bar-counter" id="top-counter" aria-live="polite">Exibindo 100 de 100 vendas</div>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <!-- Inverse KPI Section -->
+    <section class="inverse-section" aria-label="Indicadores principais">
+      <div class="inverse-header">
+        <h2 class="inverse-title">Resumo Executivo de Vendas</h2>
+        <p class="inverse-subtitle" id="kpi-context-note">Base completa tratada (100 registros)</p>
+      </div>
+      <div class="kpi-grid">
+        <article class="kpi-card">
+          <div class="kpi-card-top">
+            <span class="kpi-label">Total de Vendas</span>
+            <span class="kpi-indicator" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-value" id="kpi-total-sales">100</div>
+          <div class="kpi-meta" id="kpi-total-sales-meta">100,0% da base total</div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-card-top">
+            <span class="kpi-label">Faturamento Total</span>
+            <span class="kpi-indicator" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-value" id="kpi-total-revenue">R$ 0,00</div>
+          <div class="kpi-meta" id="kpi-total-revenue-meta">Soma de SalesPriceSanitized</div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-card-top">
+            <span class="kpi-label">Ticket Médio</span>
+            <span class="kpi-indicator" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-value" id="kpi-avg-ticket">R$ 0,00</div>
+          <div class="kpi-meta" id="kpi-avg-ticket-meta">Média por unidade vendida</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Global Filters Panel -->
+    <section class="filter-panel" aria-label="Filtros globais">
+      <div class="filter-header">
+        <div class="filter-heading-group">
+          <h2 class="filter-title">Filtros Globais</h2>
+          <span class="filter-context" id="filter-counter">Exibindo 100 de 100 vendas</span>
+        </div>
+        <button type="button" class="btn-primary" id="btn-clear-filters">Limpar filtros</button>
+      </div>
+
+      <div class="filter-grid">
+        <div class="field">
+          <label class="field-label" for="filter-state">Estado</label>
+          <select class="select-control" id="filter-state">
+            <option value="">Todos os estados</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="filter-city" id="filter-city-label">Cidade</label>
+          <select class="select-control" id="filter-city">
+            <option value="">Todas as cidades</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="filter-year-from">Ano do Modelo (De)</label>
+          <select class="select-control" id="filter-year-from"></select>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="filter-year-to">Ano do Modelo (Até)</label>
+          <select class="select-control" id="filter-year-to"></select>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="filter-pay">Método de Pagamento</label>
+          <select class="select-control" id="filter-pay">
+            <option value="">Todos os métodos</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filter-models-row">
+        <div class="model-pills-wrap" id="model-pills" role="group" aria-label="Modelo da Porsche por linha">
+          <span class="model-pills-label">Modelo da Porsche (linha):</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Empty State -->
+    <section class="empty-state" id="empty-state" aria-live="polite">
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        <line x1="8" y1="11" x2="14" y2="11"></line>
+      </svg>
+      <h2 class="empty-state-title">Nenhuma venda encontrada para essa combinação</h2>
+      <p class="empty-state-desc">Os filtros ativos não retornaram registros na base de 100 vendas. Limpe os filtros para restaurar todas as visualizações.</p>
+      <button type="button" class="btn-primary" id="btn-empty-clear">Limpar filtros</button>
+    </section>
+
+    <!-- Visualizations -->
+    <div class="viz-stack" id="viz-stack">
+      <!-- Question 1 -->
+      <section class="section-card" aria-labelledby="q1-heading">
+        <div class="section-header">
+          <div class="section-heading-block">
+            <div class="section-title-row">
+              <span class="section-accent-line" aria-hidden="true"></span>
+              <h2 class="section-title" id="q1-heading">1. Linha de modelo com mais unidades por estado</h2>
+            </div>
+            <p class="section-desc">Distribuição completa de unidades vendidas por linha de modelo em cada estado, destacando explicitamente todos os empates na liderança. Clique em uma linha na legenda para destacá-la.</p>
+          </div>
+          <div class="section-controls">
+            <div class="segmented" role="group" aria-label="Quantidade de estados exibidos">
+              <button type="button" class="toggle-btn" id="q1-mode-all" aria-pressed="true">Todos os estados</button>
+              <button type="button" class="toggle-btn" id="q1-mode-top" aria-pressed="false">Top 12 estados</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="legend-row" id="q1-legend" aria-label="Legenda das linhas de modelo"></div>
+
+        <div class="chart-scroll-y" id="q1-chart-wrap">
+          <svg class="chart-svg" id="chart-q1" role="img" aria-label="Gráfico de barras empilhadas de unidades por linha de modelo em cada estado"></svg>
+        </div>
+      </section>
+
+      <!-- Question 2 -->
+      <section class="section-card" aria-labelledby="q2-heading">
+        <div class="section-header">
+          <div class="section-heading-block">
+            <div class="section-title-row">
+              <span class="section-accent-line" aria-hidden="true"></span>
+              <h2 class="section-title" id="q2-heading">2. Distribuição do volume de vendas por ano do modelo</h2>
+            </div>
+            <p class="section-desc">Volume de unidades vendidas ordenado cronologicamente por Model Year presente no recorte filtrado. Passe o cursor sobre os marcadores para inspecionar o total exato.</p>
+          </div>
+        </div>
+
+        <div class="chart-frame">
+          <svg class="chart-svg" id="chart-q2" role="img" aria-label="Gráfico de linhas do volume de vendas por ano do modelo"></svg>
+        </div>
+      </section>
+
+      <!-- Question 3 -->
+      <section class="section-card" aria-labelledby="q3-heading">
+        <div class="section-header">
+          <div class="section-heading-block">
+            <div class="section-title-row">
+              <span class="section-accent-line" aria-hidden="true"></span>
+              <h2 class="section-title" id="q3-heading">3. Faturamento total e ticket médio por localidade</h2>
+            </div>
+            <p class="section-desc">Comparativo de faturamento total (soma de preço) acompanhado de tabela detalhada com unidades vendidas, faturamento total e ticket médio em formato pt-BR.</p>
+          </div>
+          <div class="section-controls">
+            <div class="segmented" role="group" aria-label="Agrupamento geográfico">
+              <button type="button" class="toggle-btn" id="q3-geo-state" aria-pressed="true">Por Estado</button>
+              <button type="button" class="toggle-btn" id="q3-geo-city" aria-pressed="false">Por Cidade</button>
+            </div>
+            <select class="select-control" id="q3-sort" style="width: auto; min-width: 210px;" aria-label="Ordenação da tabela e gráfico">
+              <option value="revenue">Ordenar: Faturamento total</option>
+              <option value="units">Ordenar: Unidades vendidas</option>
+              <option value="avgTicket">Ordenar: Ticket médio</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="q3-layout">
+          <div class="q3-chart-box">
+            <p class="q3-caption" id="q3-chart-caption">Faturamento total por estado</p>
+            <div class="chart-frame">
+              <svg class="chart-svg" id="chart-q3" role="img" aria-label="Gráfico de barras de faturamento total por localidade"></svg>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table" id="q3-table">
+              <thead>
+                <tr>
+                  <th id="q3-col-geo">Estado</th>
+                  <th class="num">Unidades</th>
+                  <th class="num">Faturamento Total</th>
+                  <th class="num">Ticket Médio</th>
+                </tr>
+              </thead>
+              <tbody id="q3-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="page-footer">
+      <span>Fonte: planilha-porsche-tratada.xlsx (aba Porsche_Sales_Sanitized, 100 registros embutidos)</span>
+      <span>Formatação numérica e monetária pt-BR · Visualizações em SVG nativo</span>
+    </footer>
+  </main>
+
+  <div class="tooltip" id="tooltip" role="tooltip" aria-hidden="true"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Dados tratados embutidos preservando os nomes exatos das colunas da planilha
+      const SALES_DATA = [{"sale_id":6,"SaleDateSanitized":"INVALID","customer_name":"Michael Adams","PorscheModelSanitized":"718 Cayman","ModelYearSanitized":2022,"SalesPriceSanitized":79500,"VehicleMileageSanitized":9800,"PayMethodSanitized":"Credit Card","CitySanitized":"Boston","StateSanitized":"MA","salesperson":"kevin","DeliveryStatusSanitized":"Delivered"},{"sale_id":7,"SaleDateSanitized":"2024-03-14","customer_name":"SOPHIA Miller","PorscheModelSanitized":"911 Turbo S","ModelYearSanitized":2024,"SalesPriceSanitized":235000,"VehicleMileageSanitized":1200,"PayMethodSanitized":"Wire Transfer","CitySanitized":"Seattle","StateSanitized":"WA","salesperson":"AMANDA scott","DeliveryStatusSanitized":"Delivered"},{"sale_id":8,"SaleDateSanitized":"2024-04-18","customer_name":"Daniel-Jones","PorscheModelSanitized":"Cayenne Coupe","ModelYearSanitized":2023,"SalesPriceSanitized":112750,"VehicleMileageSanitized":6400,"PayMethodSanitized":"Financing","CitySanitized":"Austin","StateSanitized":"TX","salesperson":"Brian Hall","DeliveryStatusSanitized":"In Transit"},{"sale_id":9,"SaleDateSanitized":"INVALID","customer_name":"Olivia Brown","PorscheModelSanitized":"Macan S","ModelYearSanitized":2021,"SalesPriceSanitized":68900,"VehicleMileageSanitized":28,"PayMethodSanitized":"Cash","CitySanitized":"Denver","StateSanitized":"CO","salesperson":"jessica","DeliveryStatusSanitized":"Pending"},{"sale_id":10,"SaleDateSanitized":"2024-05-22","customer_name":"Ethan Wilson","PorscheModelSanitized":"Taycan 4S","ModelYearSanitized":2024,"SalesPriceSanitized":121000,"VehicleMileageSanitized":0,"PayMethodSanitized":"Bank Transfer","CitySanitized":"Los Angeles","StateSanitized":"CA","salesperson":"Thomas King","DeliveryStatusSanitized":"Delivered"},{"sale_id":11,"SaleDateSanitized":"2024-08-06","customer_name":"Ava Martinez","PorscheModelSanitized":"Panamera 4","ModelYearSanitized":2023,"SalesPriceSanitized":104500,"VehicleMileageSanitized":14500,"PayMethodSanitized":"Credit Card","CitySanitized":"Miami","StateSanitized":"FL","salesperson":"LISA ray","DeliveryStatusSanitized":"Cancelled"},{"sale_id":12,"SaleDateSanitized":"2024-07-11","customer_name":"Noah Davis","PorscheModelSanitized":"911 Carrera S","ModelYearSanitized":2020,"SalesPriceSanitized":96300,"VehicleMileageSanitized":41000,"PayMethodSanitized":"Lease","CitySanitized":"New York","StateSanitized":"NY","salesperson":"Mark Evans","DeliveryStatusSanitized":"Delivered"},{"sale_id":13,"SaleDateSanitized":"INVALID","customer_name":"Isabella Garcia","PorscheModelSanitized":"Cayenne E-Hybrid","ModelYearSanitized":2022,"SalesPriceSanitized":89750,"VehicleMileageSanitized":11744,"PayMethodSanitized":"Wire Transfer","CitySanitized":"San Diego","StateSanitized":"CA","salesperson":"nancy reed","DeliveryStatusSanitized":"Pending Approval"},{"sale_id":14,"SaleDateSanitized":"2024-08-19","customer_name":"Liam Rodriguez","PorscheModelSanitized":"718 Boxster","ModelYearSanitized":2021,"SalesPriceSanitized":73500,"VehicleMileageSanitized":22300,"PayMethodSanitized":"Debit Card","CitySanitized":"Chicago","StateSanitized":"IL","salesperson":"George Bell","DeliveryStatusSanitized":"Shipped"},{"sale_id":15,"SaleDateSanitized":"2024-09-02","customer_name":"Mia Hernandez","PorscheModelSanitized":"Macan GTS","ModelYearSanitized":2024,"SalesPriceSanitized":95000,"VehicleMileageSanitized":3500,"PayMethodSanitized":"Financing","CitySanitized":"Phoenix","StateSanitized":"AZ","salesperson":"Helen Brooks","DeliveryStatusSanitized":"In Transit"},{"sale_id":16,"SaleDateSanitized":"2024-09-17","customer_name":"James Lopez","PorscheModelSanitized":"Taycan Turbo","ModelYearSanitized":2023,"SalesPriceSanitized":153200.5,"VehicleMileageSanitized":11,"PayMethodSanitized":"ACH Payment","CitySanitized":"Dallas","StateSanitized":"TX","salesperson":"samuel price","DeliveryStatusSanitized":"Delivered"},{"sale_id":17,"SaleDateSanitized":"INVALID","customer_name":"Charlotte Young","PorscheModelSanitized":"911 GT3","ModelYearSanitized":2024,"SalesPriceSanitized":241000,"VehicleMileageSanitized":750,"PayMethodSanitized":"Wire Transfer","CitySanitized":"Las Vegas","StateSanitized":"NV","salesperson":"PETER Ford","DeliveryStatusSanitized":"Pending"},{"sale_id":18,"SaleDateSanitized":"2024-05-11","customer_name":"Benjamin Allen","PorscheModelSanitized":"Panamera Turbo S","ModelYearSanitized":2022,"SalesPriceSanitized":132000,"VehicleMileageSanitized":19250,"PayMethodSanitized":"Cash","CitySanitized":"San Jose","StateSanitized":"CA","salesperson":"Angela Green","DeliveryStatusSanitized":"Delivered"},{"sale_id":19,"SaleDateSanitized":"2024-12-12","customer_name":"Amelia King","PorscheModelSanitized":"Cayenne Turbo GT","ModelYearSanitized":2024,"SalesPriceSanitized":188000,"VehicleMileageSanitized":2100,"PayMethodSanitized":"Crypto Payment","CitySanitized":"Houston","StateSanitized":"TX","salesperson":"Victor Stone","DeliveryStatusSanitized":"Awaiting Delivery"},{"sale_id":20,"SaleDateSanitized":"2024-12-25","customer_name":"Lucas Wright","PorscheModelSanitized":"911 Carrera Cabriolet","ModelYearSanitized":2023,"SalesPriceSanitized":127800,"VehicleMileageSanitized":12000,"PayMethodSanitized":"Credit Card","CitySanitized":"Atlanta","StateSanitized":"GA","salesperson":"rachel turner","DeliveryStatusSanitized":"Delivered"},{"sale_id":21,"SaleDateSanitized":"2025-01-06","customer_name":"Harper Scott","PorscheModelSanitized":"Macan","ModelYearSanitized":2021,"SalesPriceSanitized":58900,"VehicleMileageSanitized":33700,"PayMethodSanitized":"Bank Transfer","CitySanitized":"Orlando","StateSanitized":"FL","salesperson":"Chris Moore","DeliveryStatusSanitized":"Pending"},{"sale_id":22,"SaleDateSanitized":"INVALID","customer_name":"Henry Torres","PorscheModelSanitized":"718 Spyder RS","ModelYearSanitized":2024,"SalesPriceSanitized":164000,"VehicleMileageSanitized":900,"PayMethodSanitized":"Financing","CitySanitized":"Portland","StateSanitized":"OR","salesperson":"LAURA Hill","DeliveryStatusSanitized":"In Transit"},{"sale_id":23,"SaleDateSanitized":"2025-02-14","customer_name":"Evelyn Nguyen","PorscheModelSanitized":"Taycan Cross Turismo","ModelYearSanitized":2023,"SalesPriceSanitized":118500,"VehicleMileageSanitized":7800,"PayMethodSanitized":"Wire Transfer","CitySanitized":"Charlotte","StateSanitized":"NC","salesperson":"Martin Young","DeliveryStatusSanitized":"Delivered"},{"sale_id":24,"SaleDateSanitized":"INVALID","customer_name":"Alexander Flores","PorscheModelSanitized":"Cayenne S","ModelYearSanitized":2022,"SalesPriceSanitized":91300,"VehicleMileageSanitized":16000,"PayMethodSanitized":"Credit Card","CitySanitized":"Nashville","StateSanitized":"TN","salesperson":"Diana Cooper","DeliveryStatusSanitized":"Pending"},{"sale_id":25,"SaleDateSanitized":"2025-03-21","customer_name":"Abigail Carter","PorscheModelSanitized":"911 Targa 4S","ModelYearSanitized":2024,"SalesPriceSanitized":158750,"VehicleMileageSanitized":2500,"PayMethodSanitized":"Lease","CitySanitized":"Minneapolis","StateSanitized":"MN","salesperson":"Steve Gray","DeliveryStatusSanitized":"Delivered"},{"sale_id":26,"SaleDateSanitized":"2025-03-28","customer_name":"Jack Mitchell","PorscheModelSanitized":"Panamera","ModelYearSanitized":2020,"SalesPriceSanitized":72000,"VehicleMileageSanitized":49000,"PayMethodSanitized":"Bank Transfer","CitySanitized":"Philadelphia","StateSanitized":"PA","salesperson":"Olivia Ross","DeliveryStatusSanitized":"Cancelled"},{"sale_id":27,"SaleDateSanitized":"2025-04-09","customer_name":"Emily Perez","PorscheModelSanitized":"Macan Electric","ModelYearSanitized":2025,"SalesPriceSanitized":86500,"VehicleMileageSanitized":0,"PayMethodSanitized":"Wire Transfer","CitySanitized":"San Antonio","StateSanitized":"TX","salesperson":"Patrick Wood","DeliveryStatusSanitized":"Delivered"},{"sale_id":28,"SaleDateSanitized":"INVALID","customer_name":"William Roberts","PorscheModelSanitized":"911 Dakar","ModelYearSanitized":2024,"SalesPriceSanitized":270000,"VehicleMileageSanitized":1050,"PayMethodSanitized":"Cash","CitySanitized":"Salt Lake City","StateSanitized":"UT","salesperson":"Karen Diaz","DeliveryStatusSanitized":"Awaiting Pickup"},{"sale_id":29,"SaleDateSanitized":"2025-05-12","customer_name":"Sofia Turner","PorscheModelSanitized":"Taycan GTS","ModelYearSanitized":2023,"SalesPriceSanitized":139000,"VehicleMileageSanitized":6250,"PayMethodSanitized":"Financing","CitySanitized":"Raleigh","StateSanitized":"NC","salesperson":"Justin Cox","DeliveryStatusSanitized":"In Transit"},{"sale_id":30,"SaleDateSanitized":"2025-06-18","customer_name":"Mason Phillips","PorscheModelSanitized":"Cayenne","ModelYearSanitized":2021,"SalesPriceSanitized":76800,"VehicleMileageSanitized":38400,"PayMethodSanitized":"Credit Card","CitySanitized":"Detroit","StateSanitized":"MI","salesperson":"Betty Ward","DeliveryStatusSanitized":"Delivered"},{"sale_id":31,"SaleDateSanitized":"INVALID","customer_name":"Ella Campbell","PorscheModelSanitized":"718 Cayman GT4 RS","ModelYearSanitized":2024,"SalesPriceSanitized":173600,"VehicleMileageSanitized":400,"PayMethodSanitized":"Wire Transfer","CitySanitized":"Columbus","StateSanitized":"OH","salesperson":"Gary Reed","DeliveryStatusSanitized":"Pending"},{"sale_id":32,"SaleDateSanitized":"2025-07-07","customer_name":"Logan Parker","PorscheModelSanitized":"911 Carrera GTS","ModelYearSanitized":2022,"SalesPriceSanitized":119900,"VehicleMileageSanitized":13600,"PayMethodSanitized":"Cash","CitySanitized":"Indianapolis","StateSanitized":"IN","salesperson":"maria foster","DeliveryStatusSanitized":"Delivered"},{"sale_id":33,"SaleDateSanitized":"2025-07-22","customer_name":"Grace Evans","PorscheModelSanitized":"Panamera 4 E-Hybrid","ModelYearSanitized":2023,"SalesPriceSanitized":109250,"VehicleMileageSanitized":8900,"PayMethodSanitized":"Lease","CitySanitized":"Fort Worth","StateSanitized":"TX","salesperson":"Harold Bennett","DeliveryStatusSanitized":"In Transit"},{"sale_id":34,"SaleDateSanitized":"2025-08-14","customer_name":"Jacob Edwards","PorscheModelSanitized":"Macan T","ModelYearSanitized":2022,"SalesPriceSanitized":82000,"VehicleMileageSanitized":21750,"PayMethodSanitized":"Wire Transfer","CitySanitized":"Jacksonville","StateSanitized":"FL","salesperson":"Teresa Cook","DeliveryStatusSanitized":"Delivered"},{"sale_id":35,"SaleDateSanitized":"2025-09-01","customer_name":"Victoria Collins","PorscheModelSanitized":"Taycan Turbo S","ModelYearSanitized":2025,"SalesPriceSanitized":214000,"VehicleMileageSanitized":0,"PayMethodSanitized":"Crypto Payment","CitySanitized":"San Diego","StateSanitized":"CA","salesperson":"Frank Morgan","DeliveryStatusSanitized":"Pending Review"},{"sale_id":36,"SaleDateSanitized":"INVALID","customer_name":"Andrew Simmons","PorscheModelSanitized":"911 Carrera","ModelYearSanitized":2024,"SalesPriceSanitized":124500,"VehicleMileageSanitized":4800,"PayMethodSanitized":"Credit Card","CitySanitized":"Tampa","StateSanitized":"FL","salesperson":"natalie","DeliveryStatusSanitized":"Delivered"},{"sale_id":37,"SaleDateSanitized":"2025-09-18","customer_name":"Chloe Bennett","PorscheModelSanitized":"Cayenne S","ModelYearSanitized":2023,"SalesPriceSanitized":98200,"VehicleMileageSanitized":12200,"PayMethodSanitized":"Bank Transfer","CitySanitized":"Sacramento","StateSanitized":"CA","salesperson":"ERIC woods","DeliveryStatusSanitized":"Pending"},{"sale_id":38,"SaleDateSanitized":"2025-10-04","customer_name":"Ryan-Cooper","PorscheModelSanitized":"Macan","ModelYearSanitized":2022,"SalesPriceSanitized":67500,"VehicleMileageSanitized":24100,"PayMethodSanitized":"Financing","CitySanitized":"Cleveland","StateSanitized":"OH","salesperson":"Patricia Fox","DeliveryStatusSanitized":"Delivered"},{"sale_id":39,"SaleDateSanitized":"2025-10-12","customer_name":"Hannah Reed","PorscheModelSanitized":"Taycan","ModelYearSanitized":2025,"SalesPriceSanitized":116900,"VehicleMileageSanitized":0,"PayMethodSanitized":"Wire Transfer","CitySanitized":"Milwaukee","StateSanitized":"WI","salesperson":"alan price","DeliveryStatusSanitized":"In Transit"},{"sale_id":40,"SaleDateSanitized":"2025-10-29","customer_name":"Dylan Parker","PorscheModelSanitized":"Panamera 4S","ModelYearSanitized":2024,"SalesPriceSanitized":112000,"VehicleMileageSanitized":10,"PayMethodSanitized":"Cash","CitySanitized":"Kansas City","StateSanitized":"MO","salesperson":"Sandra Hill","DeliveryStatusSanitized":"Delivered"},{"sale_id":41,"SaleDateSanitized":"2025-02-11","customer_name":"Lily Coleman","PorscheModelSanitized":"718 Boxster","ModelYearSanitized":2021,"SalesPriceSanitized":74000,"VehicleMileageSanitized":31000,"PayMethodSanitized":"Debit Card","CitySanitized":"Omaha","StateSanitized":"NE","salesperson":"Victor Lee","DeliveryStatusSanitized":"Cancelled"},{"sale_id":42,"SaleDateSanitized":"2025-11-16","customer_name":"Nathan Hughes","PorscheModelSanitized":"911 Turbo","ModelYearSanitized":2024,"SalesPriceSanitized":198300,"VehicleMileageSanitized":2400,"PayMethodSanitized":"Wire Transfer","CitySanitized":"Albuquerque","StateSanitized":"NM","salesperson":"monica","DeliveryStatusSanitized":"Awaiting Delivery"},{"sale_id":43,"SaleDateSanitized":"INVALID","customer_name":"Zoe Foster","PorscheModelSanitized":"Cayenne Coupe","ModelYearSanitized":2023,"SalesPriceSanitized":103750,"VehicleMileageSanitized":6773,"PayMethodSanitized":"Wire Transfer","CitySanitized":"Tucson","StateSanitized":"AZ","salesperson":"Gregory Adams","DeliveryStatusSanitized":"Pending Approval"},{"sale_id":44,"SaleDateSanitized":"INVALID","customer_name":"Caleb Ward","PorscheModelSanitized":"Macan GTS","ModelYearSanitized":2024,"SalesPriceSanitized":93600,"VehicleMileageSanitized":5800,"PayMethodSanitized":"Financing","CitySanitized":"Fresno","StateSanitized":"CA","salesperson":"Laura West","DeliveryStatusSanitized":"Shipped"},{"sale_id":45,"SaleDateSanitized":"2025-12-07","customer_name":"Stella Brooks","PorscheModelSanitized":"Taycan 4S","ModelYearSanitized":2025,"SalesPriceSanitized":129000,"VehicleMileageSanitized":0,"PayMethodSanitized":"ACH Payment","CitySanitized":"Virginia Beach","StateSanitized":"VA","salesperson":"Henry King","DeliveryStatusSanitized":"In Transit"},{"sale_id":46,"SaleDateSanitized":"2025-12-22","customer_name":"Owen Bryant","PorscheModelSanitized":"Panamera Turbo","ModelYearSanitized":2022,"SalesPriceSanitized":136000,"VehicleMileageSanitized":18400,"PayMethodSanitized":"Credit Card","CitySanitized":"Colorado Springs","StateSanitized":"CO","salesperson":"amber clark","DeliveryStatusSanitized":"Delivered"},{"sale_id":47,"SaleDateSanitized":"INVALID","customer_name":"Nora Simmons","PorscheModelSanitized":"911 GT3 RS","ModelYearSanitized":2024,"SalesPriceSanitized":286500,"VehicleMileageSanitized":700,"PayMethodSanitized":"Wire Transfer","CitySanitized":"Arlington","StateSanitized":"TX","salesperson":"PETER Lane","DeliveryStatusSanitized":"Pending"},{"sale_id":48,"SaleDateSanitized":"2026-01-08","customer_name":"Isaac Butler","PorscheModelSanitized":"Cayenne E-Hybrid","ModelYearSanitized":2023,"SalesPriceSanitized":92800,"VehicleMileageSanitized":15000,"PayMethodSanitized":"Lease","CitySanitized":"Bakersfield","StateSanitized":"CA","salesperson":"Grace Morris","DeliveryStatusSanitized":"Delivered"},{"sale_id":49,"SaleDateSanitized":"2026-01-15","customer_name":"Leah Henderson","PorscheModelSanitized":"Macan T","ModelYearSanitized":2022,"SalesPriceSanitized":72400,"VehicleMileageSanitized":19750,"PayMethodSanitized":"Cash","CitySanitized":"Mesa","StateSanitized":"AZ","salesperson":"Kyle Perry","DeliveryStatusSanitized":"Awaiting Pickup"},{"sale_id":50,"SaleDateSanitized":"2026-01-28","customer_name":"Christian Bailey","PorscheModelSanitized":"Taycan Turbo","ModelYearSanitized":2025,"SalesPriceSanitized":158500,"VehicleMileageSanitized":3200,"PayMethodSanitized":"Crypto Payment","CitySanitized":"Atlanta","StateSanitized":"GA","salesperson":"megan reed","DeliveryStatusSanitized":"Delivered"},{"sale_id":51,"SaleDateSanitized":"2026-02-03","customer_name":"Audrey Russell","PorscheModelSanitized":"718 Cayman","ModelYearSanitized":2021,"SalesPriceSanitized":69900,"VehicleMileageSanitized":27600,"PayMethodSanitized":"Bank Transfer","CitySanitized":"Long Beach","StateSanitized":"CA","salesperson":"Carl Simmons","DeliveryStatusSanitized":"Pending"},{"sale_id":52,"SaleDateSanitized":"INVALID","customer_name":"Hunter Griffin","PorscheModelSanitized":"911 Targa 4","ModelYearSanitized":2024,"SalesPriceSanitized":141250,"VehicleMileageSanitized":2100,"PayMethodSanitized":"Financing","CitySanitized":"Oakland","StateSanitized":"CA","salesperson":"LINDA cole","DeliveryStatusSanitized":"In Transit"},{"sale_id":53,"SaleDateSanitized":"2026-02-19","customer_name":"Scarlett Diaz","PorscheModelSanitized":"Panamera","ModelYearSanitized":2020,"SalesPriceSanitized":71500,"VehicleMileageSanitized":52000,"PayMethodSanitized":"Wire Transfer","CitySanitized":"Tulsa","StateSanitized":"OK","salesperson":"Martin Brooks","DeliveryStatusSanitized":"Delivered"},{"sale_id":54,"SaleDateSanitized":"2026-02-25","customer_name":"Eli Jenkins","PorscheModelSanitized":"Cayenne Turbo","ModelYearSanitized":2023,"SalesPriceSanitized":146800,"VehicleMileageSanitized":11300,"PayMethodSanitized":"Credit Card","CitySanitized":"Wichita","StateSanitized":"KS","salesperson":"Diana Long","DeliveryStatusSanitized":"Pending"},{"sale_id":55,"SaleDateSanitized":"2026-03-01","customer_name":"Madison Powell","PorscheModelSanitized":"Macan Electric","ModelYearSanitized":2025,"SalesPriceSanitized":89700,"VehicleMileageSanitized":0,"PayMethodSanitized":"Lease","CitySanitized":"New Orleans","StateSanitized":"LA","salesperson":"Steve Ross","DeliveryStatusSanitized":"Delivered"},{"sale_id":56,"SaleDateSanitized":"2026-03-14","customer_name":"Adrian Sanders","PorscheModelSanitized":"911 Carrera S","ModelYearSanitized":2022,"SalesPriceSanitized":104600,"VehicleMileageSanitized":15900,"PayMethodSanitized":"Bank Transfer","CitySanitized":"Honolulu","StateSanitized":"HI","salesperson":"Olivia Cruz","DeliveryStatusSanitized":"Cancelled"},{"sale_id":57,"SaleDateSanitized":"INVALID","customer_name":"Penelope Barnes","PorscheModelSanitized":"Taycan GTS","ModelYearSanitized":2024,"SalesPriceSanitized":142000,"VehicleMileageSanitized":6600,"PayMethodSanitized":"Wire Transfer","CitySanitized":"Anaheim","StateSanitized":"CA","salesperson":"Patrick Wood","DeliveryStatusSanitized":"Delivered"},{"sale_id":58,"SaleDateSanitized":"2026-04-08","customer_name":"Nolan Fisher","PorscheModelSanitized":"Cayenne","ModelYearSanitized":2021,"SalesPriceSanitized":78400,"VehicleMileageSanitized":40250,"PayMethodSanitized":"Cash","CitySanitized":"Henderson","StateSanitized":"NV","salesperson":"Karen Stone","DeliveryStatusSanitized":"Awaiting Review"},{"sale_id":59,"SaleDateSanitized":"INVALID","customer_name":"Layla Marshall","PorscheModelSanitized":"718 Spyder RS","ModelYearSanitized":2025,"SalesPriceSanitized":169000,"VehicleMileageSanitized":850,"PayMethodSanitized":"Financing","CitySanitized":"Lexington","StateSanitized":"KY","salesperson":"justin fox","DeliveryStatusSanitized":"In Transit"},{"sale_id":60,"SaleDateSanitized":"2026-04-21","customer_name":"Gabriel Owens","PorscheModelSanitized":"911 Dakar","ModelYearSanitized":2024,"SalesPriceSanitized":268900,"VehicleMileageSanitized":1400,"PayMethodSanitized":"Credit Card","CitySanitized":"Riverside","StateSanitized":"CA","salesperson":"Betty James","DeliveryStatusSanitized":"Delivered"},{"sale_id":61,"SaleDateSanitized":"2026-04-29","customer_name":"Victoria Hart","PorscheModelSanitized":"Panamera 4","ModelYearSanitized":2023,"SalesPriceSanitized":101300,"VehicleMileageSanitized":12700,"PayMethodSanitized":"Wire Transfer","CitySanitized":"Corpus Christi","StateSanitized":"TX","salesperson":"Gary Price","DeliveryStatusSanitized":"Pending"},{"sale_id":62,"SaleDateSanitized":"2026-05-05","customer_name":"Julian Stone","PorscheModelSanitized":"Macan S","ModelYearSanitized":2021,"SalesPriceSanitized":66750,"VehicleMileageSanitized":29800,"PayMethodSanitized":"Cash","CitySanitized":"St. Louis","StateSanitized":"MO","salesperson":"maria green","DeliveryStatusSanitized":"Delivered"},{"sale_id":63,"SaleDateSanitized":"2026-05-14","customer_name":"Brooklyn Webb","PorscheModelSanitized":"Taycan Cross Turismo","ModelYearSanitized":2024,"SalesPriceSanitized":127900,"VehicleMileageSanitized":7500,"PayMethodSanitized":"Lease","CitySanitized":"Pittsburgh","StateSanitized":"PA","salesperson":"Harold Young","DeliveryStatusSanitized":"In Transit"},{"sale_id":64,"SaleDateSanitized":"2026-05-23","customer_name":"Aaron Kim","PorscheModelSanitized":"Cayenne Turbo GT","ModelYearSanitized":2025,"SalesPriceSanitized":200000,"VehicleMileageSanitized":1950,"PayMethodSanitized":"Wire Transfer","CitySanitized":"Cincinnati","StateSanitized":"OH","salesperson":"Teresa Ward","DeliveryStatusSanitized":"Delivered"},{"sale_id":65,"SaleDateSanitized":"2026-06-02","customer_name":"Claire Watson","PorscheModelSanitized":"911 Carrera Cabriolet","ModelYearSanitized":2023,"SalesPriceSanitized":132000,"VehicleMileageSanitized":8800,"PayMethodSanitized":"Crypto Payment","CitySanitized":"Anchorage","StateSanitized":"AK","salesperson":"Frank Reed","DeliveryStatusSanitized":"Pending Review"},{"sale_id":66,"SaleDateSanitized":"2026-06-15","customer_name":"Sebastian Brooks","PorscheModelSanitized":"718 Cayman GT4 RS","ModelYearSanitized":2024,"SalesPriceSanitized":176400,"VehicleMileageSanitized":600,"PayMethodSanitized":"Credit Card","CitySanitized":"Plano","StateSanitized":"TX","salesperson":"Angela Moore","DeliveryStatusSanitized":"Delivered"},{"sale_id":67,"SaleDateSanitized":"INVALID","customer_name":"Bella Ramirez","PorscheModelSanitized":"Panamera 4 E-Hybrid","ModelYearSanitized":2022,"SalesPriceSanitized":108500,"VehicleMileageSanitized":16200,"PayMethodSanitized":"Bank Transfer","CitySanitized":"Newark","StateSanitized":"NJ","salesperson":"rachel west","DeliveryStatusSanitized":"Cancelled"},{"sale_id":68,"SaleDateSanitized":"2026-07-07","customer_name":"Miles Peterson","PorscheModelSanitized":"Macan","ModelYearSanitized":2021,"SalesPriceSanitized":59000,"VehicleMileageSanitized":36000,"PayMethodSanitized":"Financing","CitySanitized":"Greensboro","StateSanitized":"NC","salesperson":"Thomas Fox","DeliveryStatusSanitized":"Awaiting Delivery"},{"sale_id":69,"SaleDateSanitized":"2026-07-20","customer_name":"Skylar Rogers","PorscheModelSanitized":"Taycan Turbo S","ModelYearSanitized":2025,"SalesPriceSanitized":218000,"VehicleMileageSanitized":0,"PayMethodSanitized":"Wire Transfer","CitySanitized":"Lincoln","StateSanitized":"NE","salesperson":"LISA Dunn","DeliveryStatusSanitized":"Pending"},{"sale_id":70,"SaleDateSanitized":"INVALID","customer_name":"Dominic Kelly","PorscheModelSanitized":"Cayenne S","ModelYearSanitized":2024,"SalesPriceSanitized":99950,"VehicleMileageSanitized":5300,"PayMethodSanitized":"Debit Card","CitySanitized":"Jersey City","StateSanitized":"NJ","salesperson":"Brian Allen","DeliveryStatusSanitized":"Delivered"},{"sale_id":71,"SaleDateSanitized":"2026-04-08","customer_name":"Lucy Howard","PorscheModelSanitized":"911 Carrera GTS","ModelYearSanitized":2024,"SalesPriceSanitized":121750,"VehicleMileageSanitized":5872,"PayMethodSanitized":"Credit Card","CitySanitized":"Chandler","StateSanitized":"AZ","salesperson":"George Hall","DeliveryStatusSanitized":"Delivered"},{"sale_id":72,"SaleDateSanitized":"2026-08-18","customer_name":"Everett Cox","PorscheModelSanitized":"718 Boxster GTS","ModelYearSanitized":2023,"SalesPriceSanitized":91500,"VehicleMileageSanitized":13300,"PayMethodSanitized":"Lease","CitySanitized":"Reno","StateSanitized":"NV","salesperson":"Helen King","DeliveryStatusSanitized":"Shipped"},{"sale_id":73,"SaleDateSanitized":"2026-08-31","customer_name":"Maya Rivera","PorscheModelSanitized":"Panamera Turbo S","ModelYearSanitized":2022,"SalesPriceSanitized":134000,"VehicleMileageSanitized":20100,"PayMethodSanitized":"Wire Transfer","CitySanitized":"Buffalo","StateSanitized":"NY","salesperson":"samuel price","DeliveryStatusSanitized":"In Transit"},{"sale_id":74,"SaleDateSanitized":"2026-09-09","customer_name":"Connor Ward","PorscheModelSanitized":"Macan GTS","ModelYearSanitized":2024,"SalesPriceSanitized":96800,"VehicleMileageSanitized":0,"PayMethodSanitized":"ACH Payment","CitySanitized":"Durham","StateSanitized":"NC","salesperson":"Peter Ford","DeliveryStatusSanitized":"Delivered"},{"sale_id":75,"SaleDateSanitized":"2026-09-17","customer_name":"Eliana Bell","PorscheModelSanitized":"Taycan 4S","ModelYearSanitized":2025,"SalesPriceSanitized":131600,"VehicleMileageSanitized":2900,"PayMethodSanitized":"Wire Transfer","CitySanitized":"Laredo","StateSanitized":"TX","salesperson":"Angela Green","DeliveryStatusSanitized":"Pending Approval"},{"sale_id":76,"SaleDateSanitized":"2026-09-28","customer_name":"Cameron Murphy","PorscheModelSanitized":"Cayenne E-Hybrid","ModelYearSanitized":2023,"SalesPriceSanitized":94300,"VehicleMileageSanitized":13100,"PayMethodSanitized":"Cash","CitySanitized":"Madison","StateSanitized":"WI","salesperson":"Victor Stone","DeliveryStatusSanitized":"Delivered"},{"sale_id":77,"SaleDateSanitized":"2026-10-06","customer_name":"Ariana Cook","PorscheModelSanitized":"911 Turbo S","ModelYearSanitized":2025,"SalesPriceSanitized":242000,"VehicleMileageSanitized":1100,"PayMethodSanitized":"Crypto Payment","CitySanitized":"Lubbock","StateSanitized":"TX","salesperson":"Rachel Turner","DeliveryStatusSanitized":"Awaiting Pickup"},{"sale_id":78,"SaleDateSanitized":"2026-10-16","customer_name":"Wesley Morgan","PorscheModelSanitized":"718 Cayman S","ModelYearSanitized":2022,"SalesPriceSanitized":82750,"VehicleMileageSanitized":22500,"PayMethodSanitized":"Credit Card","CitySanitized":"Toledo","StateSanitized":"OH","salesperson":"Chris Moore","DeliveryStatusSanitized":"Cancelled"},{"sale_id":79,"SaleDateSanitized":"2026-10-29","customer_name":"Naomi Peterson","PorscheModelSanitized":"Macan Electric","ModelYearSanitized":2026,"SalesPriceSanitized":91300,"VehicleMileageSanitized":0,"PayMethodSanitized":"Wire Transfer","CitySanitized":"Irvine","StateSanitized":"CA","salesperson":"LAURA Hill","DeliveryStatusSanitized":"Delivered"},{"sale_id":80,"SaleDateSanitized":"2026-11-03","customer_name":"Jason Perry","PorscheModelSanitized":"Panamera","ModelYearSanitized":2021,"SalesPriceSanitized":79900,"VehicleMileageSanitized":44800,"PayMethodSanitized":"Financing","CitySanitized":"Garland","StateSanitized":"TX","salesperson":"Martin Young","DeliveryStatusSanitized":"Pending"},{"sale_id":81,"SaleDateSanitized":"INVALID","customer_name":"Riley Flores","PorscheModelSanitized":"Cayenne Coupe","ModelYearSanitized":2024,"SalesPriceSanitized":111000,"VehicleMileageSanitized":6700,"PayMethodSanitized":"Bank Transfer","CitySanitized":"Irving","StateSanitized":"TX","salesperson":"Diana Cooper","DeliveryStatusSanitized":"In Transit"},{"sale_id":82,"SaleDateSanitized":"2026-12-11","customer_name":"Hazel Long","PorscheModelSanitized":"911 Targa 4S","ModelYearSanitized":2023,"SalesPriceSanitized":156500,"VehicleMileageSanitized":4200,"PayMethodSanitized":"Cash","CitySanitized":"Chesapeake","StateSanitized":"VA","salesperson":"Steve Gray","DeliveryStatusSanitized":"Delivered"},{"sale_id":83,"SaleDateSanitized":"2026-12-24","customer_name":"Easton Bailey","PorscheModelSanitized":"Taycan","ModelYearSanitized":2025,"SalesPriceSanitized":119900,"VehicleMileageSanitized":1250,"PayMethodSanitized":"Lease","CitySanitized":"Scottsdale","StateSanitized":"AZ","salesperson":"Olivia Ross","DeliveryStatusSanitized":"Pending"},{"sale_id":84,"SaleDateSanitized":"INVALID","customer_name":"Aurora Cooper","PorscheModelSanitized":"Macan T","ModelYearSanitized":2022,"SalesPriceSanitized":73200,"VehicleMileageSanitized":18600,"PayMethodSanitized":"Wire Transfer","CitySanitized":"Norfolk","StateSanitized":"VA","salesperson":"Patrick Wood","DeliveryStatusSanitized":"Delivered"},{"sale_id":85,"SaleDateSanitized":"2026-12-28","customer_name":"Colton Richardson","PorscheModelSanitized":"911 GT3","ModelYearSanitized":2024,"SalesPriceSanitized":224000,"VehicleMileageSanitized":3000,"PayMethodSanitized":"Wire Transfer","CitySanitized":"Boise","StateSanitized":"ID","salesperson":"Karen Diaz","DeliveryStatusSanitized":"Awaiting Delivery"},{"sale_id":86,"SaleDateSanitized":"2027-01-15","customer_name":"Mason Stewart","PorscheModelSanitized":"911 Carrera","ModelYearSanitized":2024,"SalesPriceSanitized":126900,"VehicleMileageSanitized":7200,"PayMethodSanitized":"Credit Card","CitySanitized":"Orlando","StateSanitized":"FL","salesperson":"kevin brown","DeliveryStatusSanitized":"Delivered"},{"sale_id":87,"SaleDateSanitized":"2027-01-29","customer_name":"Harper Reed","PorscheModelSanitized":"Cayenne","ModelYearSanitized":2023,"SalesPriceSanitized":84500,"VehicleMileageSanitized":21400,"PayMethodSanitized":"Bank Transfer","CitySanitized":"San Jose","StateSanitized":"CA","salesperson":"AMANDA Lee","DeliveryStatusSanitized":"Pending"},{"sale_id":88,"SaleDateSanitized":"2027-02-11","customer_name":"Tyler-Morris","PorscheModelSanitized":"Macan S","ModelYearSanitized":2022,"SalesPriceSanitized":69800,"VehicleMileageSanitized":26300,"PayMethodSanitized":"Financing","CitySanitized":"Tampa","StateSanitized":"FL","salesperson":"Brian Hall","DeliveryStatusSanitized":"Delivered"},{"sale_id":89,"SaleDateSanitized":"INVALID","customer_name":"Natalie Brooks","PorscheModelSanitized":"Taycan 4S","ModelYearSanitized":2025,"SalesPriceSanitized":132700,"VehicleMileageSanitized":0,"PayMethodSanitized":"Wire Transfer","CitySanitized":"Denver","StateSanitized":"CO","salesperson":"jessica white","DeliveryStatusSanitized":"In Transit"},{"sale_id":90,"SaleDateSanitized":"2027-03-05","customer_name":"Brandon Parker","PorscheModelSanitized":"Panamera","ModelYearSanitized":2021,"SalesPriceSanitized":81000,"VehicleMileageSanitized":42,"PayMethodSanitized":"Cash","CitySanitized":"Austin","StateSanitized":"TX","salesperson":"Thomas King","DeliveryStatusSanitized":"Delivered"},{"sale_id":91,"SaleDateSanitized":"2027-03-18","customer_name":"Lauren Foster","PorscheModelSanitized":"718 Cayman","ModelYearSanitized":2023,"SalesPriceSanitized":78900,"VehicleMileageSanitized":17500,"PayMethodSanitized":"Debit Card","CitySanitized":"Seattle","StateSanitized":"WA","salesperson":"Victor Lee","DeliveryStatusSanitized":"Cancelled"},{"sale_id":92,"SaleDateSanitized":"2027-04-02","customer_name":"Adam Hughes","PorscheModelSanitized":"911 Turbo S","ModelYearSanitized":2026,"SalesPriceSanitized":249300,"VehicleMileageSanitized":900,"PayMethodSanitized":"Wire Transfer","CitySanitized":"Boston","StateSanitized":"MA","salesperson":"monica green","DeliveryStatusSanitized":"Awaiting Delivery"},{"sale_id":93,"SaleDateSanitized":"INVALID","customer_name":"Julia Coleman","PorscheModelSanitized":"Cayenne Coupe","ModelYearSanitized":2024,"SalesPriceSanitized":108750,"VehicleMileageSanitized":5530,"PayMethodSanitized":"Wire Transfer","CitySanitized":"Phoenix","StateSanitized":"AZ","salesperson":"Gregory Adams","DeliveryStatusSanitized":"Pending Approval"},{"sale_id":94,"SaleDateSanitized":"INVALID","customer_name":"Caleb Simmons","PorscheModelSanitized":"Macan Electric","ModelYearSanitized":2026,"SalesPriceSanitized":92600,"VehicleMileageSanitized":0,"PayMethodSanitized":"Financing","CitySanitized":"Chicago","StateSanitized":"IL","salesperson":"Laura West","DeliveryStatusSanitized":"Shipped"},{"sale_id":95,"SaleDateSanitized":"2027-05-12","customer_name":"Ariana Price","PorscheModelSanitized":"Taycan Turbo","ModelYearSanitized":2025,"SalesPriceSanitized":164000,"VehicleMileageSanitized":0,"PayMethodSanitized":"ACH Payment","CitySanitized":"Dallas","StateSanitized":"TX","salesperson":"Henry King","DeliveryStatusSanitized":"In Transit"},{"sale_id":96,"SaleDateSanitized":"2027-05-27","customer_name":"Owen Rivera","PorscheModelSanitized":"Panamera 4S","ModelYearSanitized":2024,"SalesPriceSanitized":119000,"VehicleMileageSanitized":13400,"PayMethodSanitized":"Credit Card","CitySanitized":"San Francisco","StateSanitized":"CA","salesperson":"amber clark","DeliveryStatusSanitized":"Delivered"},{"sale_id":97,"SaleDateSanitized":"INVALID","customer_name":"Nora Bennett","PorscheModelSanitized":"911 GT3","ModelYearSanitized":2026,"SalesPriceSanitized":232500,"VehicleMileageSanitized":1700,"PayMethodSanitized":"Wire Transfer","CitySanitized":"Las Vegas","StateSanitized":"NV","salesperson":"PETER Lane","DeliveryStatusSanitized":"Pending"},{"sale_id":98,"SaleDateSanitized":"2027-06-18","customer_name":"Isaac Turner","PorscheModelSanitized":"Cayenne E-Hybrid","ModelYearSanitized":2023,"SalesPriceSanitized":96800,"VehicleMileageSanitized":14000,"PayMethodSanitized":"Lease","CitySanitized":"Charlotte","StateSanitized":"NC","salesperson":"Grace Morris","DeliveryStatusSanitized":"Delivered"},{"sale_id":99,"SaleDateSanitized":"2027-07-03","customer_name":"Leah Scott","PorscheModelSanitized":"Macan T","ModelYearSanitized":2022,"SalesPriceSanitized":74400,"VehicleMileageSanitized":20750,"PayMethodSanitized":"Cash","CitySanitized":"Mesa","StateSanitized":"AZ","salesperson":"Kyle Perry","DeliveryStatusSanitized":"Awaiting Pickup"},{"sale_id":100,"SaleDateSanitized":"2027-07-22","customer_name":"Christian Bailey","PorscheModelSanitized":"Taycan GTS","ModelYearSanitized":2025,"SalesPriceSanitized":148500,"VehicleMileageSanitized":5200,"PayMethodSanitized":"Crypto Payment","CitySanitized":"Atlanta","StateSanitized":"GA","salesperson":"megan reed","DeliveryStatusSanitized":"Delivered"},{"sale_id":101,"SaleDateSanitized":"2027-08-08","customer_name":"Audrey Russell","PorscheModelSanitized":"718 Boxster","ModelYearSanitized":2021,"SalesPriceSanitized":71900,"VehicleMileageSanitized":29600,"PayMethodSanitized":"Bank Transfer","CitySanitized":"Long Beach","StateSanitized":"CA","salesperson":"Carl Simmons","DeliveryStatusSanitized":"Pending"},{"sale_id":102,"SaleDateSanitized":"INVALID","customer_name":"Hunter Griffin","PorscheModelSanitized":"911 Targa 4","ModelYearSanitized":2024,"SalesPriceSanitized":143250,"VehicleMileageSanitized":3100,"PayMethodSanitized":"Financing","CitySanitized":"Oakland","StateSanitized":"CA","salesperson":"LINDA cole","DeliveryStatusSanitized":"In Transit"},{"sale_id":103,"SaleDateSanitized":"2027-09-19","customer_name":"Scarlett Diaz","PorscheModelSanitized":"Panamera Turbo","ModelYearSanitized":2020,"SalesPriceSanitized":137500,"VehicleMileageSanitized":48000,"PayMethodSanitized":"Wire Transfer","CitySanitized":"Tulsa","StateSanitized":"OK","salesperson":"Martin Brooks","DeliveryStatusSanitized":"Delivered"},{"sale_id":104,"SaleDateSanitized":"2027-09-25","customer_name":"Eli Jenkins","PorscheModelSanitized":"Cayenne Turbo GT","ModelYearSanitized":2025,"SalesPriceSanitized":204800,"VehicleMileageSanitized":3300,"PayMethodSanitized":"Credit Card","CitySanitized":"Wichita","StateSanitized":"KS","salesperson":"Diana Long","DeliveryStatusSanitized":"Pending"},{"sale_id":105,"SaleDateSanitized":"2027-10-01","customer_name":"Madison Powell","PorscheModelSanitized":"911 Dakar","ModelYearSanitized":2024,"SalesPriceSanitized":271700,"VehicleMileageSanitized":1050,"PayMethodSanitized":"Lease","CitySanitized":"New Orleans","StateSanitized":"LA","salesperson":"Steve Ross","DeliveryStatusSanitized":"Delivered"}];
+
+      const TOTAL_RECORDS = SALES_DATA.length;
+
+      // Agrupamento consistente por linha/família (primeiro token de PorscheModelSanitized)
+      function getModelLine(modelName) {
+        if (!modelName) return 'Outro';
+        return String(modelName).trim().split(/\s+/)[0];
+      }
+
+      const MODEL_LINES = ['911', 'Cayenne', 'Macan', 'Taycan', 'Panamera', '718'];
+
+      // Paleta estritamente neutra (DESIGN.md: zero matizes de cor) com padrões SVG para distinção clara
+      const LINE_STYLES = {
+        '911':      { fill: '#000000', patternId: null,         swatchBg: '#000000', stroke: '#000000' },
+        'Cayenne':  { fill: '#363636', patternId: null,         swatchBg: '#363636', stroke: '#363636' },
+        'Macan':    { fill: '#666666', patternId: null,         swatchBg: '#666666', stroke: '#666666' },
+        'Taycan':   { fill: '#999999', patternId: null,         swatchBg: '#999999', stroke: '#737373' },
+        'Panamera': { fill: 'url(#pat-diag-light)', patternId: 'pat-diag-light', swatchBg: 'repeating-linear-gradient(45deg, #d4d4d4, #d4d4d4 3px, #b8b8b8 3px, #b8b8b8 5px)', stroke: '#737373' },
+        '718':      { fill: 'url(#pat-stripe-pale)', patternId: 'pat-stripe-pale', swatchBg: 'repeating-linear-gradient(-45deg, #f5f5f5, #f5f5f5 3px, #a3a3a3 3px, #a3a3a3 4.5px)', stroke: '#525252' }
+      };
+
+      // Formatadores pt-BR
+      const fmtCurrency = new Intl.NumberFormat('pt-BR', {
+        style: 'currency',
+        currency: 'BRL',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+      const fmtCurrencyCompact = new Intl.NumberFormat('pt-BR', {
+        style: 'currency',
+        currency: 'BRL',
+        notation: 'compact',
+        maximumFractionDigits: 1
+      });
+
+      const fmtInt = new Intl.NumberFormat('pt-BR', {
+        maximumFractionDigits: 0
+      });
+
+      const fmtPct = new Intl.NumberFormat('pt-BR', {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1
+      });
+
+      // Valores únicos da base para inicialização dos filtros
+      const ALL_STATES = Array.from(new Set(SALES_DATA.map(d => d.StateSanitized))).sort();
+      const ALL_YEARS = Array.from(new Set(SALES_DATA.map(d => Number(d.ModelYearSanitized)))).sort((a, b) => a - b);
+      const ALL_PAY_METHODS = Array.from(new Set(SALES_DATA.map(d => d.PayMethodSanitized))).sort();
+      const MIN_YEAR = ALL_YEARS[0];
+      const MAX_YEAR = ALL_YEARS[ALL_YEARS.length - 1];
+
+      // Estado global da aplicação
+      const state = {
+        selectedState: '',
+        selectedCity: '',
+        selectedLines: new Set(),
+        yearFrom: MIN_YEAR,
+        yearTo: MAX_YEAR,
+        selectedPayMethod: '',
+        q1Mode: 'all',        // 'all' | 'top12'
+        highlightedLine: null,
+        q3GeoMode: 'state',   // 'state' | 'city'
+        q3Sort: 'revenue'     // 'revenue' | 'units' | 'avgTicket'
+      };
+
+      // Referências DOM
+      const elTopCounter = document.getElementById('top-counter');
+      const elFilterCounter = document.getElementById('filter-counter');
+      const elKpiContextNote = document.getElementById('kpi-context-note');
+      const elKpiSales = document.getElementById('kpi-total-sales');
+      const elKpiSalesMeta = document.getElementById('kpi-total-sales-meta');
+      const elKpiRevenue = document.getElementById('kpi-total-revenue');
+      const elKpiAvgTicket = document.getElementById('kpi-avg-ticket');
+
+      const elSelectState = document.getElementById('filter-state');
+      const elSelectCity = document.getElementById('filter-city');
+      const elCityLabel = document.getElementById('filter-city-label');
+      const elSelectYearFrom = document.getElementById('filter-year-from');
+      const elSelectYearTo = document.getElementById('filter-year-to');
+      const elSelectPay = document.getElementById('filter-pay');
+      const elModelPills = document.getElementById('model-pills');
+      const elBtnClear = document.getElementById('btn-clear-filters');
+      const elBtnEmptyClear = document.getElementById('btn-empty-clear');
+
+      const elEmptyState = document.getElementById('empty-state');
+      const elVizStack = document.getElementById('viz-stack');
+
+      const elQ1ModeAll = document.getElementById('q1-mode-all');
+      const elQ1ModeTop = document.getElementById('q1-mode-top');
+      const elQ1Legend = document.getElementById('q1-legend');
+      const elChartQ1 = document.getElementById('chart-q1');
+
+      const elChartQ2 = document.getElementById('chart-q2');
+
+      const elQ3GeoState = document.getElementById('q3-geo-state');
+      const elQ3GeoCity = document.getElementById('q3-geo-city');
+      const elQ3Sort = document.getElementById('q3-sort');
+      const elQ3Caption = document.getElementById('q3-chart-caption');
+      const elQ3ColGeo = document.getElementById('q3-col-geo');
+      const elChartQ3 = document.getElementById('chart-q3');
+      const elQ3Tbody = document.getElementById('q3-tbody');
+
+      const elTooltip = document.getElementById('tooltip');
+
+      // Utilitário SVG
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      function svgEl(tag, attrs, textContent) {
+        const el = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          for (const [k, v] of Object.entries(attrs)) {
+            el.setAttribute(k, String(v));
+          }
+        }
+        if (textContent !== undefined) {
+          el.textContent = String(textContent);
+        }
+        return el;
+      }
+
+      // Tooltip interativo
+      function showTooltip(evt, htmlContent) {
+        elTooltip.innerHTML = htmlContent;
+        elTooltip.classList.add('is-visible');
+        elTooltip.setAttribute('aria-hidden', 'false');
+        moveTooltip(evt);
+      }
+
+      function moveTooltip(evt) {
+        const pad = 14;
+        const rect = elTooltip.getBoundingClientRect();
+        let x = evt.clientX + pad;
+        let y = evt.clientY + pad;
+        if (x + rect.width > window.innerWidth - 10) {
+          x = evt.clientX - rect.width - pad;
+        }
+        if (y + rect.height > window.innerHeight - 10) {
+          y = evt.clientY - rect.height - pad;
+        }
+        elTooltip.style.left = Math.max(8, x) + 'px';
+        elTooltip.style.top = Math.max(8, y) + 'px';
+      }
+
+      function hideTooltip() {
+        elTooltip.classList.remove('is-visible');
+        elTooltip.setAttribute('aria-hidden', 'true');
+      }
+
+      // Inicializar opções dos controles de filtro
+      function initControls() {
+        ALL_STATES.forEach(st => {
+          const opt = document.createElement('option');
+          opt.value = st;
+          opt.textContent = st;
+          elSelectState.appendChild(opt);
+        });
+
+        ALL_YEARS.forEach(yr => {
+          const o1 = document.createElement('option');
+          o1.value = String(yr);
+          o1.textContent = String(yr);
+          elSelectYearFrom.appendChild(o1);
+
+          const o2 = document.createElement('option');
+          o2.value = String(yr);
+          o2.textContent = String(yr);
+          elSelectYearTo.appendChild(o2);
+        });
+        elSelectYearFrom.value = String(MIN_YEAR);
+        elSelectYearTo.value = String(MAX_YEAR);
+
+        ALL_PAY_METHODS.forEach(pm => {
+          const opt = document.createElement('option');
+          opt.value = pm;
+          opt.textContent = pm;
+          elSelectPay.appendChild(opt);
+        });
+
+        // Pills de Modelo da Porsche (linha)
+        MODEL_LINES.forEach(line => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pill-btn';
+          btn.dataset.line = line;
+          btn.setAttribute('aria-pressed', 'false');
+
+          const sw = document.createElement('span');
+          sw.className = 'pill-swatch';
+          sw.style.background = LINE_STYLES[line].swatchBg;
+
+          const label = document.createElement('span');
+          label.textContent = line;
+
+          btn.appendChild(sw);
+          btn.appendChild(label);
+          btn.addEventListener('click', () => {
+            if (state.selectedLines.has(line)) {
+              state.selectedLines.delete(line);
+            } else {
+              state.selectedLines.add(line);
+            }
+            syncModelPills();
+            renderAll();
+          });
+          elModelPills.appendChild(btn);
+        });
+
+        updateCityOptions();
+        renderQ1Legend();
+      }
+
+      // Cascata Estado -> Cidade
+      function updateCityOptions() {
+        const source = state.selectedState
+          ? SALES_DATA.filter(d => d.StateSanitized === state.selectedState)
+          : SALES_DATA;
+
+        const validCities = Array.from(new Set(source.map(d => d.CitySanitized))).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+
+        // Se a cidade selecionada não pertence ao novo estado, resetar
+        if (state.selectedCity && !validCities.includes(state.selectedCity)) {
+          state.selectedCity = '';
+        }
+
+        elSelectCity.innerHTML = '';
+        const defaultOpt = document.createElement('option');
+        defaultOpt.value = '';
+        defaultOpt.textContent = state.selectedState
+          ? `Todas de ${state.selectedState} (${validCities.length})`
+          : `Todas as cidades (${validCities.length})`;
+        elSelectCity.appendChild(defaultOpt);
+
+        validCities.forEach(city => {
+          const opt = document.createElement('option');
+          opt.value = city;
+          opt.textContent = city;
+          elSelectCity.appendChild(opt);
+        });
+
+        elSelectCity.value = state.selectedCity;
+        elCityLabel.textContent = state.selectedState ? `Cidade (${state.selectedState})` : 'Cidade';
+      }
+
+      function syncModelPills() {
+        const buttons = elModelPills.querySelectorAll('.pill-btn');
+        buttons.forEach(btn => {
+          const active = state.selectedLines.has(btn.dataset.line);
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+      }
+
+      function renderQ1Legend() {
+        elQ1Legend.innerHTML = '';
+        MODEL_LINES.forEach(line => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'legend-item' + (state.highlightedLine && state.highlightedLine !== line ? ' is-dimmed' : '');
+          btn.setAttribute('aria-pressed', state.highlightedLine === line ? 'true' : 'false');
+
+          const sw = document.createElement('span');
+          sw.className = 'legend-swatch';
+          sw.style.background = LINE_STYLES[line].swatchBg;
+
+          const txt = document.createElement('span');
+          txt.textContent = line;
+
+          btn.appendChild(sw);
+          btn.appendChild(txt);
+          btn.addEventListener('click', () => {
+            state.highlightedLine = state.highlightedLine === line ? null : line;
+            renderQ1Legend();
+            renderQ1(getFilteredData());
+          });
+          elQ1Legend.appendChild(btn);
+        });
+      }
+
+      // Filtragem global com lógica AND
+      function getFilteredData() {
+        return SALES_DATA.filter(row => {
+          if (state.selectedState && row.StateSanitized !== state.selectedState) return false;
+          if (state.selectedCity && row.CitySanitized !== state.selectedCity) return false;
+          if (state.selectedLines.size > 0 && !state.selectedLines.has(getModelLine(row.PorscheModelSanitized))) return false;
+          const yr = Number(row.ModelYearSanitized);
+          if (yr < state.yearFrom || yr > state.yearTo) return false;
+          if (state.selectedPayMethod && row.PayMethodSanitized !== state.selectedPayMethod) return false;
+          return true;
+        });
+      }
+
+      function clearAllFilters() {
+        state.selectedState = '';
+        state.selectedCity = '';
+        state.selectedLines.clear();
+        state.yearFrom = MIN_YEAR;
+        state.yearTo = MAX_YEAR;
+        state.selectedPayMethod = '';
+        state.highlightedLine = null;
+
+        elSelectState.value = '';
+        elSelectYearFrom.value = String(MIN_YEAR);
+        elSelectYearTo.value = String(MAX_YEAR);
+        elSelectPay.value = '';
+
+        updateCityOptions();
+        syncModelPills();
+        renderQ1Legend();
+        renderAll();
+      }
+
+      // Renderização dos KPIs e contadores
+      function renderKPIs(filtered) {
+        const count = filtered.length;
+        const revenue = filtered.reduce((acc, r) => acc + Number(r.SalesPriceSanitized || 0), 0);
+        const avgTicket = count > 0 ? revenue / count : 0;
+        const pct = (count / TOTAL_RECORDS) * 100;
+
+        const counterText = `Exibindo ${fmtInt.format(count)} de ${fmtInt.format(TOTAL_RECORDS)} vendas`;
+        elTopCounter.textContent = counterText;
+        elFilterCounter.textContent = counterText;
+
+        elKpiSales.textContent = fmtInt.format(count);
+        elKpiSalesMeta.textContent = `${fmtPct.format(pct)}% da base total`;
+        elKpiRevenue.textContent = fmtCurrency.format(revenue);
+        elKpiAvgTicket.textContent = fmtCurrency.format(avgTicket);
+
+        if (count === TOTAL_RECORDS) {
+          elKpiContextNote.textContent = 'Base completa tratada (100 registros)';
+        } else if (count === 0) {
+          elKpiContextNote.textContent = 'Nenhum registro corresponde aos filtros atuais';
+        } else {
+          elKpiContextNote.textContent = `Recorte filtrado: ${fmtInt.format(count)} de ${fmtInt.format(TOTAL_RECORDS)} vendas`;
+        }
+      }
+
+      // Pergunta 1: Barras horizontais empilhadas por Estado sem esconder empates
+      function renderQ1(filtered) {
+        elChartQ1.innerHTML = '';
+        if (filtered.length === 0) return;
+
+        // Agregar por estado e por linha de modelo
+        const byState = new Map();
+        filtered.forEach(r => {
+          const st = r.StateSanitized;
+          const line = getModelLine(r.PorscheModelSanitized);
+          if (!byState.has(st)) {
+            const counts = {};
+            MODEL_LINES.forEach(l => { counts[l] = 0; });
+            byState.set(st, { state: st, total: 0, counts });
+          }
+          const entry = byState.get(st);
+          entry.total += 1;
+          entry.counts[line] = (entry.counts[line] || 0) + 1;
+        });
+
+        let rows = Array.from(byState.values()).sort((a, b) => {
+          if (b.total !== a.total) return b.total - a.total;
+          return a.state.localeCompare(b.state);
+        });
+
+        // Calcular líderes e empates explicitamente
+        rows.forEach(row => {
+          let maxCount = 0;
+          MODEL_LINES.forEach(l => {
+            if (row.counts[l] > maxCount) maxCount = row.counts[l];
+          });
+          row.maxCount = maxCount;
+          row.leaders = MODEL_LINES.filter(l => row.counts[l] === maxCount && maxCount > 0);
+        });
+
+        if (state.q1Mode === 'top12' && rows.length > 12) {
+          rows = rows.slice(0, 12);
+        }
+
+        const maxTotal = Math.max(...rows.map(r => r.total), 1);
+        const rowH = 34;
+        const barH = 20;
+        const padTop = 26;
+        const padBottom = 18;
+        const padLeft = 48;
+        const padRight = 250;
+        const svgW = 860;
+        const plotW = svgW - padLeft - padRight;
+        const svgH = padTop + rows.length * rowH + padBottom;
+
+        elChartQ1.setAttribute('viewBox', `0 0 ${svgW} ${svgH}`);
+
+        // Defs para padrões SVG monocromáticos
+        const defs = svgEl('defs');
+        const patDiag = svgEl('pattern', {
+          id: 'pat-diag-light',
+          width: 6, height: 6,
+          patternUnits: 'userSpaceOnUse',
+          patternTransform: 'rotate(45)'
+        });
+        patDiag.appendChild(svgEl('rect', { width: 6, height: 6, fill: '#d4d4d4' }));
+        patDiag.appendChild(svgEl('line', { x1: 0, y1: 0, x2: 0, y2: 6, stroke: '#999999', 'stroke-width': 2 }));
+        defs.appendChild(patDiag);
+
+        const patStripe = svgEl('pattern', {
+          id: 'pat-stripe-pale',
+          width: 6, height: 6,
+          patternUnits: 'userSpaceOnUse',
+          patternTransform: 'rotate(-45)'
+        });
+        patStripe.appendChild(svgEl('rect', { width: 6, height: 6, fill: '#f5f5f5' }));
+        patStripe.appendChild(svgEl('line', { x1: 0, y1: 0, x2: 0, y2: 6, stroke: '#8c8c8c', 'stroke-width': 1.5 }));
+        defs.appendChild(patStripe);
+        elChartQ1.appendChild(defs);
+
+        // Linhas verticais de grade
+        const tickCount = Math.min(maxTotal, 8);
+        const step = Math.max(1, Math.ceil(maxTotal / tickCount));
+        for (let v = 0; v <= maxTotal; v += step) {
+          const x = padLeft + (v / maxTotal) * plotW;
+          elChartQ1.appendChild(svgEl('line', {
+            x1: x, y1: padTop - 6, x2: x, y2: svgH - padBottom,
+            stroke: '#e5e5e5', 'stroke-width': 1
+          }));
+          elChartQ1.appendChild(svgEl('text', {
+            x: x, y: padTop - 11,
+            'text-anchor': 'middle',
+            fill: '#737373',
+            'font-size': 12
+          }, fmtInt.format(v)));
+        }
+
+        // Cabeçalho da coluna de líderes
+        elChartQ1.appendChild(svgEl('text', {
+          x: padLeft + plotW + 14,
+          y: padTop - 11,
+          fill: '#525252',
+          'font-size': 12
+        }, 'Total · Líder(es) no estado'));
+
+        // Barras por estado
+        rows.forEach((row, idx) => {
+          const yCenter = padTop + idx * rowH + rowH / 2;
+          const yBar = yCenter - barH / 2;
+          const g = svgEl('g', { style: 'cursor: pointer;' });
+
+          // Fundo sutil de linha para área de clique/hover
+          const hitRect = svgEl('rect', {
+            x: 0, y: padTop + idx * rowH,
+            width: svgW, height: rowH,
+            fill: 'transparent'
+          });
+          g.appendChild(hitRect);
+
+          // Sigla do estado
+          g.appendChild(svgEl('text', {
+            x: padLeft - 10,
+            y: yCenter + 4,
+            'text-anchor': 'end',
+            fill: '#000000',
+            'font-size': 13
+          }, row.state));
+
+          // Segmentos empilhados
+          let accX = padLeft;
+          MODEL_LINES.forEach(line => {
+            const val = row.counts[line] || 0;
+            if (val <= 0) return;
+            const segW = (val / maxTotal) * plotW;
+            const styleDef = LINE_STYLES[line];
+            const isDim = state.highlightedLine && state.highlightedLine !== line;
+
+            const rect = svgEl('rect', {
+              x: accX,
+              y: yBar,
+              width: Math.max(segW - 1, 1),
+              height: barH,
+              rx: 3,
+              fill: styleDef.fill,
+              stroke: styleDef.stroke,
+              'stroke-width': line === '718' || line === 'Panamera' ? 0.75 : 0,
+              opacity: isDim ? 0.18 : 1
+            });
+            g.appendChild(rect);
+
+            // Número dentro do segmento se houver largura suficiente
+            if (segW >= 22) {
+              const textColor = (line === '911' || line === 'Cayenne' || line === 'Macan') ? '#ffffff' : '#000000';
+              g.appendChild(svgEl('text', {
+                x: accX + segW / 2,
+                y: yCenter + 4,
+                'text-anchor': 'middle',
+                fill: textColor,
+                'font-size': 11,
+                opacity: isDim ? 0.25 : 1,
+                'pointer-events': 'none'
+              }, String(val)));
+            }
+
+            accX += segW;
+          });
+
+          // Texto à direita mostrando total + líder(es) sem esconder empates
+          const leaderLabel = row.leaders.length > 1
+            ? `Empate: ${row.leaders.join(', ')} (${row.maxCount})`
+            : `${row.leaders[0]} (${row.maxCount})`;
+
+          const summaryText = `${row.total} un. · ${leaderLabel}`;
+          g.appendChild(svgEl('text', {
+            x: padLeft + plotW + 14,
+            y: yCenter + 4,
+            fill: '#262626',
+            'font-size': 12.5
+          }, summaryText));
+
+          // Tooltip detalhado do estado
+          const buildTooltipHtml = () => {
+            const linesHtml = MODEL_LINES
+              .filter(l => row.counts[l] > 0)
+              .sort((a, b) => row.counts[b] - row.counts[a])
+              .map(l => {
+                const isLead = row.leaders.includes(l);
+                return `<div class="tooltip-row"><span>${l}${isLead ? ' ★' : ''}</span><span>${row.counts[l]} un.</span></div>`;
+              })
+              .join('');
+
+            const tieNote = row.leaders.length > 1
+              ? `Empate na liderança: ${row.leaders.join(', ')} (${row.maxCount} un. cada)`
+              : `Linha líder: ${row.leaders[0]} (${row.maxCount} un.)`;
+
+            return `<div class="tooltip-title">Estado ${row.state} — ${row.total} ${row.total === 1 ? 'venda' : 'vendas'}</div>${linesHtml}<div class="tooltip-note">${tieNote}</div>`;
+          };
+
+          g.addEventListener('mouseenter', e => {
+            hitRect.setAttribute('fill', '#f5f5f5');
+            showTooltip(e, buildTooltipHtml());
+          });
+          g.addEventListener('mousemove', moveTooltip);
+          g.addEventListener('mouseleave', () => {
+            hitRect.setAttribute('fill', 'transparent');
+            hideTooltip();
+          });
+
+          elChartQ1.appendChild(g);
+        });
+      }
+
+      // Pergunta 2: Gráfico de linhas com marcadores visíveis por Model Year
+      function renderQ2(filtered) {
+        elChartQ2.innerHTML = '';
+        if (filtered.length === 0) return;
+
+        // Agregar por ModelYearSanitized presente no recorte, ordenado cronologicamente
+        const yearMap = new Map();
+        filtered.forEach(r => {
+          const y = Number(r.ModelYearSanitized);
+          yearMap.set(y, (yearMap.get(y) || 0) + 1);
+        });
+
+        const points = Array.from(yearMap.entries())
+          .sort((a, b) => a[0] - b[0])
+          .map(([year, count]) => ({ year, count }));
+
+        const totalFiltered = filtered.length;
+        const maxVal = Math.max(...points.map(p => p.count), 1);
+        const yMax = Math.max(2, Math.ceil(maxVal * 1.18));
+
+        const svgW = 860;
+        const svgH = 310;
+        const padLeft = 56;
+        const padRight = 36;
+        const padTop = 34;
+        const padBottom = 46;
+        const plotW = svgW - padLeft - padRight;
+        const plotH = svgH - padTop - padBottom;
+
+        elChartQ2.setAttribute('viewBox', `0 0 ${svgW} ${svgH}`);
+
+        // Gradiente neutro sutil para preenchimento sob a linha
+        const defs = svgEl('defs');
+        const grad = svgEl('linearGradient', { id: 'q2-area-grad', x1: '0', y1: '0', x2: '0', y2: '1' });
+        grad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': '#000000', 'stop-opacity': '0.14' }));
+        grad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.0' }));
+        defs.appendChild(grad);
+        elChartQ2.appendChild(defs);
+
+        // Grade horizontal Y
+        const yTicks = 5;
+        for (let i = 0; i <= yTicks; i++) {
+          const val = Math.round((yMax / yTicks) * i);
+          const y = padTop + plotH - (val / yMax) * plotH;
+          elChartQ2.appendChild(svgEl('line', {
+            x1: padLeft, y1: y, x2: svgW - padRight, y2: y,
+            stroke: i === 0 ? '#a3a3a3' : '#e5e5e5',
+            'stroke-width': 1
+          }));
+          elChartQ2.appendChild(svgEl('text', {
+            x: padLeft - 10,
+            y: y + 4,
+            'text-anchor': 'end',
+            fill: '#737373',
+            'font-size': 12
+          }, fmtInt.format(val)));
+        }
+
+        // Título do eixo Y
+        elChartQ2.appendChild(svgEl('text', {
+          x: padLeft,
+          y: 16,
+          fill: '#525252',
+          'font-size': 12
+        }, 'Unidades vendidas'));
+
+        // Coordenadas dos pontos
+        const coords = points.map((p, i) => {
+          const x = points.length === 1
+            ? padLeft + plotW / 2
+            : padLeft + (i / (points.length - 1)) * plotW;
+          const y = padTop + plotH - (p.count / yMax) * plotH;
+          return { ...p, x, y };
+        });
+
+        // Área e linha (quando há 2+ pontos)
+        if (coords.length > 1) {
+          const lineD = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
+          const areaD = `${lineD} L ${coords[coords.length - 1].x.toFixed(1)} ${(padTop + plotH).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(padTop + plotH).toFixed(1)} Z`;
+
+          elChartQ2.appendChild(svgEl('path', { d: areaD, fill: 'url(#q2-area-grad)' }));
+          elChartQ2.appendChild(svgEl('path', {
+            d: lineD,
+            fill: 'none',
+            stroke: '#000000',
+            'stroke-width': 2.25,
+            'stroke-linejoin': 'round',
+            'stroke-linecap': 'round'
+          }));
+        } else {
+          // Linha de referência vertical para ano único
+          elChartQ2.appendChild(svgEl('line', {
+            x1: coords[0].x, y1: coords[0].y,
+            x2: coords[0].x, y2: padTop + plotH,
+            stroke: '#a3a3a3', 'stroke-width': 1.5, 'stroke-dasharray': '4 4'
+          }));
+        }
+
+        // Marcadores visíveis, rótulos X e tooltips
+        coords.forEach(c => {
+          // Rótulo do ano no eixo X
+          elChartQ2.appendChild(svgEl('text', {
+            x: c.x,
+            y: padTop + plotH + 24,
+            'text-anchor': 'middle',
+            fill: '#000000',
+            'font-size': 13
+          }, String(c.year)));
+
+          const g = svgEl('g', { style: 'cursor: pointer;' });
+
+          // Rótulo de unidades acima do marcador
+          g.appendChild(svgEl('text', {
+            x: c.x,
+            y: c.y - 13,
+            'text-anchor': 'middle',
+            fill: '#000000',
+            'font-size': 13
+          }, fmtInt.format(c.count)));
+
+          // Marcador visível
+          const circle = svgEl('circle', {
+            cx: c.x, cy: c.y, r: 6,
+            fill: '#ffffff',
+            stroke: '#000000',
+            'stroke-width': 2.5
+          });
+          g.appendChild(circle);
+
+          // Área de alvo maior para facilitar hover/toque
+          const hit = svgEl('circle', {
+            cx: c.x, cy: c.y, r: 18,
+            fill: 'transparent'
+          });
+          g.appendChild(hit);
+
+          const share = (c.count / totalFiltered) * 100;
+          const html = `
+            <div class="tooltip-title">Ano do Modelo ${c.year}</div>
+            <div class="tooltip-row"><span>Vendas (n)</span><span>${fmtInt.format(c.count)} ${c.count === 1 ? 'unidade' : 'unidades'}</span></div>
+            <div class="tooltip-row"><span>Participação</span><span>${fmtPct.format(share)}%</span></div>
+          `;
+
+          g.addEventListener('mouseenter', e => {
+            circle.setAttribute('r', '8');
+            circle.setAttribute('fill', '#000000');
+            showTooltip(e, html);
+          });
+          g.addEventListener('mousemove', moveTooltip);
+          g.addEventListener('mouseleave', () => {
+            circle.setAttribute('r', '6');
+            circle.setAttribute('fill', '#ffffff');
+            hideTooltip();
+          });
+
+          elChartQ2.appendChild(g);
+        });
+      }
+
+      // Pergunta 3: Faturamento total e ticket médio por Estado/Cidade
+      function renderQ3(filtered) {
+        elChartQ3.innerHTML = '';
+        elQ3Tbody.innerHTML = '';
+        if (filtered.length === 0) return;
+
+        const isCity = state.q3GeoMode === 'city';
+        elQ3ColGeo.textContent = isCity ? 'Cidade / Estado' : 'Estado';
+
+        const map = new Map();
+        filtered.forEach(r => {
+          const key = isCity ? `${r.CitySanitized}|||${r.StateSanitized}` : r.StateSanitized;
+          if (!map.has(key)) {
+            map.set(key, {
+              key,
+              label: isCity ? r.CitySanitized : r.StateSanitized,
+              stateCode: r.StateSanitized,
+              units: 0,
+              revenue: 0
+            });
+          }
+          const item = map.get(key);
+          item.units += 1;
+          item.revenue += Number(r.SalesPriceSanitized || 0);
+        });
+
+        const rows = Array.from(map.values()).map(item => ({
+          ...item,
+          avgTicket: item.units > 0 ? item.revenue / item.units : 0
+        }));
+
+        rows.sort((a, b) => {
+          if (state.q3Sort === 'units') {
+            if (b.units !== a.units) return b.units - a.units;
+            return b.revenue - a.revenue;
+          }
+          if (state.q3Sort === 'avgTicket') {
+            if (b.avgTicket !== a.avgTicket) return b.avgTicket - a.avgTicket;
+            return b.revenue - a.revenue;
+          }
+          if (b.revenue !== a.revenue) return b.revenue - a.revenue;
+          return b.units - a.units;
+        });
+
+        // Gráfico de barras mostra até 15 principais localidades para manter legibilidade
+        const chartRows = rows.slice(0, 15);
+        const geoWord = isCity ? 'cidades' : 'estados';
+        elQ3Caption.textContent = rows.length > 15
+          ? `Faturamento total — Top 15 de ${rows.length} ${geoWord} (tabela completa ao lado)`
+          : `Faturamento total — ${rows.length} ${rows.length === 1 ? (isCity ? 'cidade' : 'estado') : geoWord}`;
+
+        const maxRev = Math.max(...chartRows.map(r => r.revenue), 1);
+        const svgW = 540;
+        const rowH = 32;
+        const barH = 18;
+        const padTop = 14;
+        const padBottom = 14;
+        const padLeft = isCity ? 132 : 48;
+        const padRight = 104;
+        const plotW = svgW - padLeft - padRight;
+        const svgH = padTop + chartRows.length * rowH + padBottom;
+
+        elChartQ3.setAttribute('viewBox', `0 0 ${svgW} ${svgH}`);
+
+        const defs = svgEl('defs');
+        const barGrad = svgEl('linearGradient', { id: 'q3-bar-grad', x1: '0', y1: '0', x2: '1', y2: '0' });
+        barGrad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': '#000000' }));
+        barGrad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': '#404040' }));
+        defs.appendChild(barGrad);
+        elChartQ3.appendChild(defs);
+
+        // Tabela resumida completa
+        const rowElementsByKey = new Map();
+        rows.forEach(item => {
+          const tr = document.createElement('tr');
+          const tdGeo = document.createElement('td');
+          if (isCity) {
+            tdGeo.innerHTML = `${item.label}<span class="sub-city-state">(${item.stateCode})</span>`;
+          } else {
+            tdGeo.textContent = item.label;
+          }
+
+          const tdUnits = document.createElement('td');
+          tdUnits.className = 'num';
+          tdUnits.textContent = fmtInt.format(item.units);
+
+          const tdRev = document.createElement('td');
+          tdRev.className = 'num';
+          tdRev.textContent = fmtCurrency.format(item.revenue);
+
+          const tdAvg = document.createElement('td');
+          tdAvg.className = 'num';
+          tdAvg.textContent = fmtCurrency.format(item.avgTicket);
+
+          tr.appendChild(tdGeo);
+          tr.appendChild(tdUnits);
+          tr.appendChild(tdRev);
+          tr.appendChild(tdAvg);
+          elQ3Tbody.appendChild(tr);
+          rowElementsByKey.set(item.key, tr);
+        });
+
+        // Barras horizontais do gráfico
+        chartRows.forEach((item, idx) => {
+          const yCenter = padTop + idx * rowH + rowH / 2;
+          const yBar = yCenter - barH / 2;
+          const barW = Math.max((item.revenue / maxRev) * plotW, 3);
+
+          const g = svgEl('g', { style: 'cursor: pointer;' });
+          const hit = svgEl('rect', {
+            x: 0, y: padTop + idx * rowH,
+            width: svgW, height: rowH,
+            fill: 'transparent'
+          });
+          g.appendChild(hit);
+
+          const displayLabel = isCity
+            ? (item.label.length > 15 ? item.label.slice(0, 14) + '…' : item.label)
+            : item.label;
+
+          g.appendChild(svgEl('text', {
+            x: padLeft - 10,
+            y: yCenter + 4,
+            'text-anchor': 'end',
+            fill: '#000000',
+            'font-size': 12.5
+          }, displayLabel));
+
+          // Trilha neutra
+          g.appendChild(svgEl('rect', {
+            x: padLeft, y: yBar,
+            width: plotW, height: barH,
+            rx: 9,
+            fill: '#f5f5f5'
+          }));
+
+          // Barra de faturamento
+          g.appendChild(svgEl('rect', {
+            x: padLeft, y: yBar,
+            width: barW, height: barH,
+            rx: 9,
+            fill: 'url(#q3-bar-grad)'
+          }));
+
+          // Valor compacto ao lado
+          g.appendChild(svgEl('text', {
+            x: padLeft + plotW + 10,
+            y: yCenter + 4,
+            fill: '#262626',
+            'font-size': 12
+          }, fmtCurrencyCompact.format(item.revenue)));
+
+          const tooltipTitle = isCity ? `${item.label} (${item.stateCode})` : `Estado ${item.label}`;
+          const html = `
+            <div class="tooltip-title">${tooltipTitle}</div>
+            <div class="tooltip-row"><span>Unidades</span><span>${fmtInt.format(item.units)}</span></div>
+            <div class="tooltip-row"><span>Faturamento Total</span><span>${fmtCurrency.format(item.revenue)}</span></div>
+            <div class="tooltip-row"><span>Ticket Médio</span><span>${fmtCurrency.format(item.avgTicket)}</span></div>
+          `;
+
+          g.addEventListener('mouseenter', e => {
+            hit.setAttribute('fill', '#fafafa');
+            const tr = rowElementsByKey.get(item.key);
+            if (tr) tr.classList.add('is-active');
+            showTooltip(e, html);
+          });
+          g.addEventListener('mousemove', moveTooltip);
+          g.addEventListener('mouseleave', () => {
+            hit.setAttribute('fill', 'transparent');
+            const tr = rowElementsByKey.get(item.key);
+            if (tr) tr.classList.remove('is-active');
+            hideTooltip();
+          });
+
+          elChartQ3.appendChild(g);
+        });
+      }
+
+      // Renderização geral sincronizada
+      function renderAll() {
+        const filtered = getFilteredData();
+        renderKPIs(filtered);
+
+        if (filtered.length === 0) {
+          elEmptyState.classList.add('is-visible');
+          elVizStack.style.display = 'none';
+          hideTooltip();
+          return;
+        }
+
+        elEmptyState.classList.remove('is-visible');
+        elVizStack.style.display = 'flex';
+
+        renderQ1(filtered);
+        renderQ2(filtered);
+        renderQ3(filtered);
+      }
+
+      // Listeners dos filtros e alternadores
+      elSelectState.addEventListener('change', () => {
+        state.selectedState = elSelectState.value;
+        updateCityOptions();
+        renderAll();
+      });
+
+      elSelectCity.addEventListener('change', () => {
+        state.selectedCity = elSelectCity.value;
+        renderAll();
+      });
+
+      elSelectYearFrom.addEventListener('change', () => {
+        state.yearFrom = Number(elSelectYearFrom.value);
+        if (state.yearFrom > state.yearTo) {
+          state.yearTo = state.yearFrom;
+          elSelectYearTo.value = String(state.yearTo);
+        }
+        renderAll();
+      });
+
+      elSelectYearTo.addEventListener('change', () => {
+        state.yearTo = Number(elSelectYearTo.value);
+        if (state.yearTo < state.yearFrom) {
+          state.yearFrom = state.yearTo;
+          elSelectYearFrom.value = String(state.yearFrom);
+        }
+        renderAll();
+      });
+
+      elSelectPay.addEventListener('change', () => {
+        state.selectedPayMethod = elSelectPay.value;
+        renderAll();
+      });
+
+      elBtnClear.addEventListener('click', clearAllFilters);
+      elBtnEmptyClear.addEventListener('click', clearAllFilters);
+
+      elQ1ModeAll.addEventListener('click', () => {
+        state.q1Mode = 'all';
+        elQ1ModeAll.setAttribute('aria-pressed', 'true');
+        elQ1ModeTop.setAttribute('aria-pressed', 'false');
+        renderQ1(getFilteredData());
+      });
+
+      elQ1ModeTop.addEventListener('click', () => {
+        state.q1Mode = 'top12';
+        elQ1ModeAll.setAttribute('aria-pressed', 'false');
+        elQ1ModeTop.setAttribute('aria-pressed', 'true');
+        renderQ1(getFilteredData());
+      });
+
+      elQ3GeoState.addEventListener('click', () => {
+        state.q3GeoMode = 'state';
+        elQ3GeoState.setAttribute('aria-pressed', 'true');
+        elQ3GeoCity.setAttribute('aria-pressed', 'false');
+        renderQ3(getFilteredData());
+      });
+
+      elQ3GeoCity.addEventListener('click', () => {
+        state.q3GeoMode = 'city';
+        elQ3GeoState.setAttribute('aria-pressed', 'false');
+        elQ3GeoCity.setAttribute('aria-pressed', 'true');
+        renderQ3(getFilteredData());
+      });
+
+      elQ3Sort.addEventListener('change', () => {
+        state.q3Sort = elQ3Sort.value;
+        renderQ3(getFilteredData());
+      });
+
+      // Boot
+      initControls();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
